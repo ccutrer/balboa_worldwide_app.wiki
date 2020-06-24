@@ -20,7 +20,7 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | --------- | ------------ | ------ | ------ | --------- |
 | 0x07 | Toggle Item Request | Client | 7 | Item Code, 0x00 |
 | 0x13 | Status Update | Main Board @ 3.3 Hz | 28 | TODO |
-| 0x20 | Set Temperature Request | 6 | Temperature (in deg F) |
+| 0x20 | Set Temperature Request | Client | 6 | Temperature (in deg F) |
 
 ## Examples
 Please use this section to post examples with the context in which they were collected.  It is easier to decode with more data!  Please try following the same format, with the delimiters and checksums removed for clarity.
