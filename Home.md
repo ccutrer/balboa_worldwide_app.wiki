@@ -6,7 +6,7 @@
 * TypeScript/HomeKit: https://github.com/vincedarley/homebridge-plugin-bwaspa
 
 # Serial Protocol Decoding
-This section of the wiki is a sounding board for decoding of the serial protocol, and the verified/agreed upon results posted to [protocol.md](https://github.com/ccutrer/balboa_worldwide_app/blob/master/doc/protocol.md).  Please help determine the purpose of each message, and each byte in each message by posting byte streams and their context.
+This section of the wiki is a sounding board for decoding of the serial protocol, and the verified/agreed upon results posted to [protocol.md](https://github.com/ccutrer/balboa_worldwide_app/blob/master/doc/protocol.md).  Text between question marks indicate unknown,  uncertain, or unverified items. Please help determine the purpose of each message, and each byte in each message by posting byte streams and their context in the Examples section.
 
 ## Byte Order
 * Messages begin and end with a delimiter byte, 0x7E.
@@ -24,16 +24,16 @@ This section of the wiki is a sounding board for decoding of the serial protocol
 ## Message Types
 Clients are essentially devices on the RS-485 bus other than the Main Board, such as Top Side Panels, WiFi Modules, or the App.
 | Type Code | Assumed Name | Sender | Length | Arguments |
-| --------- | ------------ | ------ | ------ | --------- |
+| --- | --- | --- | --- | --- |
 | 0x00 | ?? | ? @ 1 Hz | 5 | |
 | 0x04 | ?? | Client | 5 | |
 | 0x05 | ?? | Main Board | 8 | ?? |
 | 0x06 | ?Ready for Client message? | Main Board @ 60 Hz | 5 | |
-| 0x07 | ?Nothing to Send? | ? @ 60 Hz | 5 | |
+| 0x07 | ?Nothing to Send? | ?Top Side Panel? @ 60 Hz | 5 | |
 | 0x11 | Toggle Item Request | Client | 7 | Item Code, 0x00 |
 | 0x13 | Status Update | Main Board @ 3.3 Hz | 28 | (see below) |
-| 0x20 | Set Temperature Request | Client | 6 | Temperature (in deg F) |
-| 0x21 | Set Time Request | Client | 7 | Hours, Minutes |
+| 0x20 | Set Temperature Request | Client | 6 | Temperature in &deg;F |
+| 0x21 | Set Clock Request | Client | 7 | Hours, Minutes |
 | 0x22 | Settings Request | Client | 8 | 3-byte Setting Code |
 | 0x23 | Filter Cycles Response | Main Board | 23 | TODO |
 | 0x24 | Information Response | Main Board | 25 | TODO |
@@ -43,14 +43,17 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x2B | GFCI Test Response | Main Board | 6 | Result |
 | 0x2E | TODO | Main Board | 11 | TODO |
 | 0x92 | Set WiFi Settings Request | App | 106 | TODO |
-| 0x94 | ? | ? | 29 | TODO |
+| 0x94 | ?? | ?? | 29 | TODO |
 | 0xE0 | Toggle Sensor A/B Temperatures | Client | 6 | 0x03 |
 
 ### Toggle Item Request
 Type Code: 0x11
+
+Length: 7
+
 Arguments: Item Code, 0x00
 | Item Code | Item |
-| --------- | ---- |
+| --- | --- |
 | 0x04 | Pump 1 |
 | 0x05 | Pump 2 |
 | 0x06 | Pump 3 |
@@ -66,6 +69,41 @@ Arguments: Item Code, 0x00
 | 0x3C | Hold Mode |
 | 0x50 | Temperature Range (Low/High) |
 | 0x51 | Heat Mode (Ready/Rest) |
+
+### Status Update
+Type Code: 0x13
+
+Length: 28 ?or 32?
+
+Arguments:
+| Byte | Name | Description/Values |
+| --- | --- | --- |
+|  0 | Hold Mode | 0=OFF, 5=ON, ?0x14, 0x17? |
+|  1 | Priming Mode | 0=OFF, 1=ON, ?0x04, 0x05, 0x42? |
+|  2 | Current Temperature | Temperature in &deg;F, 0xFF if unknown |
+|  3 | Clock: Hour | 0-23 |
+|  4 | Clock: Minute | 0-59 |
+|  5 | Heating Mode | 0=Ready, 1=Rest, 3=Ready-in-Rest |
+|  6 | ?? | 0 |
+|  7 | ?? | 0 |
+|  8 | ?? | 0 |
+|  9 | Flags Byte 9 | Temperature Scale, Clock Mode, Filter Mode (see below) |
+| 10 | Flags Byte 10 | Heating, Temperature Range (see below) |
+| 11 | Flags Byte 11 | Pumps 1-4 Status (see below) |
+| 12 | Flags Byte 12 | Pumps 5-6 Status (see below) |
+| 13 | Flags Byte 13 | Circulation Pump Status, Blower Status (see below) |
+| 14 | Flags Byte 14 | Lights 1-2 Status (see below)
+| 15 | Mister | 0=OFF, 1=ON |
+| 16 | ?? | 0 |
+| 17 | ?? | 0 |
+| 18 | ?? | 0 |
+| 19 | ?Clean-up Cycle? | ?0x00=N/A, 0x04=OFF, 0x0C=ON? |
+| 20 | Set Temperature | Temperature in &deg;F |
+| 21 | A/B Temps | 0=OFF, 1=ON |
+| 22 | ?? | 0 |
+| 23 | ?? | 0 |
+
+?For 32-byte messages, byte 24 is somehow related to heating mode?
 
 ## Examples
 Please use this section to post examples with the context in which they were collected.  It is easier to decode with more data!  Please try following the same format, with the delimiters and checksums removed for clarity.
