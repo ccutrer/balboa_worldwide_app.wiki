@@ -19,17 +19,16 @@ The internal serial bus is [RS-485](https://en.wikipedia.org/wiki/RS-485) at 115
 | 4 | RS-485 A (TX-/RX-/D-)
 
 ## Message Structure
-* Messages begin and end with a delimiter byte, 0x7E.
-* The first data byte is the message length (in bytes, not including the delimiters), with a minimum of 0x05.
-* The second data byte has been detected as one of 0x0A, 0x10, 0xFE, or 0xFF.  This is possibly a "source address" of the sender, as the main board accepts any value.  Possible mappings:
-  * 0x0A = WiFi Module
-  * 0x10 = Top Side Panel
-  * 0xFE = ??
-  * 0xFF = Main Board
-* The third data byte is usually 0xBF, but sometimes 0xAF.  The main board accepts either in a request, but not other values (not fully explored).
-* The last data byte is a CRC-8 checksum of the previous "data" bytes
-* The fourth data byte is the message type (status update, set temperature request, etc.)
-* Data bytes after the fourth are "arguments" that vary based on the message type
+| Byte | Name | Description/Values |
+| --- | --- | --- |
+| 0 | Delimiter | 0x7E |
+| 1 | Length | N - 2 (minimum of 5) |
+| 2 | ?Source Address? | ?0x0A=WiFi Module, 0x10=Top Side Panel, 0xFE=??, 0xFF=Main Board? |
+| 3 | ?? | 0xAF or 0xBF |
+| 4 | Type Code | [(see below)](#message-types) |
+| 5 to N - 2 | Arguments | Optional, fixed for each message type |
+| N - 1 | Checksum | CRC-8 of bytes 1 through N-2, initial=?0x02 or 0xB5?, final XOR=0x02
+| N | Delimiter | 0x7E |
 
 ## Message Types
 Clients are essentially devices on the RS-485 bus other than the Main Board, such as Top Side Panels, WiFi Modules, or the App.
@@ -40,13 +39,13 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x05 | ?? | Main Board | 8 | ?? |
 | 0x06 | ?Ready for Client message? | Main Board @ 60 Hz | 5 | |
 | 0x07 | ?Nothing to Send? | ?Top Side Panel? @ 60 Hz | 5 | |
-| 0x11 | Toggle Item Request | Client | 7 | Item Code, 0x00 |
+| 0x11 | Toggle Item Request | Client | 7 | Item Code, 0x00 [(see below)](#toggle-item-request) |
 | 0x13 | Status Update | Main Board @ 3.3 Hz | 28 | [(see below)](#status-update) |
 | 0x20 | Set Temperature Request | Client | 6 | Temperature in &deg;F |
 | 0x21 | Set Clock Request | Client | 7 | Hours, Minutes |
-| 0x22 | Settings Request | Client | 8 | 3-byte Setting Code |
-| 0x23 | Filter Cycles Response | Main Board | 23 | TODO |
-| 0x24 | Information Response | Main Board | 25 | TODO |
+| 0x22 | Settings Request | Client | 8 | Settings Code [(see below)](#settings-request) |
+| 0x23 | Filter Cycles Response | Main Board | 12 | [(see below)](#filter-cycles-response) |
+| 0x24 | Information Response | Main Board | 25 | [(see below)](#information-response) |
 | 0x26 | Preferences Response | Main Board | 23 | TODO |
 | 0x27 | Set Preferences Request | Client | 7 | Preference Code, Preference Value |
 | 0x28 | Fault Log Response | Main Board | 15 | TODO |
@@ -160,6 +159,52 @@ Arguments:
 | 0-1 | Light 1 Status | 0=OFF, 3=ON |
 | 2-3 | Light 2 Status | 0=OFF, 3=ON |
 | 4-8 | ?? | 0 |
+
+### Settings Request
+Type Code: 0x22
+
+Length: 8
+
+Arguments:
+| Settings Code | Name | Arguments |
+| --- | --- | --- |
+| 0x00 | Configuration | 0x00, 0x01 |
+| 0x01 | Filter Cycles | 0x00, 0x00 |
+| 0x02 | Information | 0x00, 0x00 |
+| 0x08 | Preferences | 0x00, 0x00 |
+| 0x20 | Fault Log | Entry Number (0-23, 0xFF is last fault), 0x00 |
+
+### Filter Cycles Response
+Type Code: 0x23
+
+Length: 12
+
+Arguments:
+| Byte | Name | Values |
+| --- | --- | --- |
+| 0 | Filter 1 Start: Hour | 0-23 |
+| 1 | Filter 1 Start: Minute | 0-59 |
+| 2 | Filter 1 Duration: Hours | 0-23 |
+| 3 | Filter 1 Duration: Minutes | 0-59 |
+| 4 | Filter 2 Enable/Start: Hour | Bits 0-6: Hour (0-23), Bit 7: Enable (0=OFF, 1=ON) |
+| 5 | Filter 2 Start: Minute | 0-59 |
+| 6 | Filter 2 Duration: Hours | 0-23 |
+| 7 | Filter 2 Duration: Minutes | 0-59 |
+
+### Information Response
+Type Code: 0x24
+
+Length: 25
+
+Arguments:
+| Byte(s) | Name | Description/Values |
+| 0-3 | Software ID (SSID) | Displayed (in decimal) as "M<byte 0>_<byte 1> V<byte 2>[.<byte 3>]" |
+| 4-11 | System Model Number | ASCII-encoded string |
+| 12 | Current Configuration Setup Number | Refer to controller Tech Sheets |
+| 13-16 | Configuration Signature | Checksum of the system configuration file |
+| 17 | ?Heater Voltage? | ?0x01=240? |
+| 18 | ?Heater Type? | ?0x0A=Standard? |
+| 19-20 |
 
 ## Examples
 Please use this section to post examples with the context in which they were collected.  It is easier to decode with more data!  Please try following the same format, with the delimiters and checksums removed for clarity.
