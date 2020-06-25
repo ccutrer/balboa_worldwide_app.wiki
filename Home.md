@@ -25,13 +25,13 @@ This section of the wiki is a sounding board for decoding of the serial protocol
 Clients are essentially devices on the RS-485 bus other than the Main Board, such as Top Side Panels, WiFi Modules, or the App.
 | Type Code | Assumed Name | Sender | Length | Arguments |
 | --------- | ------------ | ------ | ------ | --------- |
-| 0x00 | TODO | ? | 5 | |
-| 0x04 | TODO | Client | 5 | |
-| 0x05 | TODO | Main Board | 8 | TODO |
-| 0x06 | TODO | Main Board | 5 | |
-| 0x07 | TODO | ? | 5 |
+| 0x00 | ?? | ? @ 1 Hz | 5 | |
+| 0x04 | ?? | Client | 5 | |
+| 0x05 | ?? | Main Board | 8 | ?? |
+| 0x06 | ?Ready for Client message? | Main Board @ 60 Hz | 5 | |
+| 0x07 | ?Nothing to Send? | ? @ 60 Hz | 5 | |
 | 0x11 | Toggle Item Request | Client | 7 | Item Code, 0x00 |
-| 0x13 | Status Update | Main Board @ 3.3 Hz | 28 | TODO |
+| 0x13 | Status Update | Main Board @ 3.3 Hz | 28 | (see below) |
 | 0x20 | Set Temperature Request | Client | 6 | Temperature (in deg F) |
 | 0x21 | Set Time Request | Client | 7 | Hours, Minutes |
 | 0x22 | Settings Request | Client | 8 | 3-byte Setting Code |
@@ -40,10 +40,32 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x26 | Preferences Response | Main Board | 23 | TODO |
 | 0x27 | Set Preferences Request | Client | 7 | Preference Code, Preference Value |
 | 0x28 | Fault Log Response | Main Board | 15 | TODO |
+| 0x2B | GFCI Test Response | Main Board | 6 | Result |
 | 0x2E | TODO | Main Board | 11 | TODO |
 | 0x92 | Set WiFi Settings Request | App | 106 | TODO |
-| 0x94 | TODO | ? | 29 | TODO |
+| 0x94 | ? | ? | 29 | TODO |
 | 0xE0 | Toggle Sensor A/B Temperatures | Client | 6 | 0x03 |
+
+### Toggle Item Request
+Type Code: 0x11
+Arguments: Item Code, 0x00
+| Item Code | Item |
+| --------- | ---- |
+| 0x04 | Pump 1 |
+| 0x05 | Pump 2 |
+| 0x06 | Pump 3 |
+| 0x07 | Pump 4 |
+| 0x08 | Pump 5 |
+| 0x09 | Pump 6 |
+| 0x0C | Blower |
+| 0x0E | Mister |
+| 0x11 | Light 1 |
+| 0x12 | Light 2 |
+| 0x16 | Aux 1 |
+| 0x17 | Aux 2 |
+| 0x3C | Hold Mode |
+| 0x50 | Temperature Range (Low/High) |
+| 0x51 | Heat Mode (Ready/Rest) |
 
 ## Examples
 Please use this section to post examples with the context in which they were collected.  It is easier to decode with more data!  Please try following the same format, with the delimiters and checksums removed for clarity.
