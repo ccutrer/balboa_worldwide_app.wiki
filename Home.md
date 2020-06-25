@@ -3,6 +3,7 @@
 * NodeJS: https://github.com/rsrawley/spaControl
 * NodeRed/HomeKit: https://github.com/ntableman/Balboa-Spa-HomeKit
 * Python: https://github.com/garbled1/pybalboa
+* Python/HomeAssistant: https://github.com/plmilord/Hass.io-custom-component-spaclient
 * TypeScript/HomeKit: https://github.com/vincedarley/homebridge-plugin-bwaspa
 
 # Serial Protocol
@@ -40,7 +41,7 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x06 | ?Ready for Client message? | Main Board @ 60 Hz | 5 | |
 | 0x07 | ?Nothing to Send? | ?Top Side Panel? @ 60 Hz | 5 | |
 | 0x11 | Toggle Item Request | Client | 7 | Item Code, 0x00 |
-| 0x13 | Status Update | Main Board @ 3.3 Hz | 28 | (see below) |
+| 0x13 | Status Update | Main Board @ 3.3 Hz | 28 | [(see below)](#status-update) |
 | 0x20 | Set Temperature Request | Client | 6 | Temperature in &deg;F |
 | 0x21 | Set Clock Request | Client | 7 | Hours, Minutes |
 | 0x22 | Settings Request | Client | 8 | 3-byte Setting Code |
@@ -96,12 +97,12 @@ Arguments:
 |  6 | ?? | 0 |
 |  7 | ?? | 0 |
 |  8 | ?? | 0 |
-|  9 | Flags Byte 9 | Temperature Scale, Clock Mode, Filter Mode (see below) |
-| 10 | Flags Byte 10 | Heating, Temperature Range (see below) |
-| 11 | Flags Byte 11 | Pumps 1-4 Status (see below) |
-| 12 | Flags Byte 12 | Pumps 5-6 Status (see below) |
-| 13 | Flags Byte 13 | Circulation Pump Status, Blower Status (see below) |
-| 14 | Flags Byte 14 | Lights 1-2 Status (see below)
+|  9 | Flags Byte 9 | Temperature Scale, Clock Mode, Filter Mode [(see below)](#flags-byte-9) |
+| 10 | Flags Byte 10 | Heating, Temperature Range [(see below)](#flags-byte-10) |
+| 11 | Flags Byte 11 | Pumps 1-4 Status [(see below)](#flags-byte-11) |
+| 12 | Flags Byte 12 | Pumps 5-6 Status [(see below)](#flags-byte-12) |
+| 13 | Flags Byte 13 | Circulation Pump Status, Blower Status [(see below)](#flags-byte-13) |
+| 14 | Flags Byte 14 | Lights 1-2 Status [(see below)](#flags-byte-14) |
 | 15 | Mister | 0=OFF, 1=ON |
 | 16 | ?? | 0 |
 | 17 | ?? | 0 |
