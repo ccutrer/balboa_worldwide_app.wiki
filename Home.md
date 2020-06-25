@@ -16,7 +16,7 @@ This section of the wiki is a sounding board for decoding of the serial protocol
   * 0x10 = Top Side Panel
   * 0xFE = ??
   * 0xFF = Main Board
-* The third data byte is usually 0xBF, but sometimes 0xAF.  The main board accepts either ina request, but not other values (not fully explored).
+* The third data byte is usually 0xBF, but sometimes 0xAF.  The main board accepts either in a request, but not other values (not fully explored).
 * The last data byte is a CRC-8 checksum of the previous "data" bytes
 * The fourth data byte is the message type (status update, set temperature request, etc.)
 * Data bytes after the fourth are "arguments" that vary based on the message type
@@ -25,9 +25,16 @@ This section of the wiki is a sounding board for decoding of the serial protocol
 Clients are essentially devices on the RS-485 bus other than the Main Board, such as Top Side Panels and WiFi Modules.
 | Type Code | Assumed Name | Sender | Length | Arguments |
 | --------- | ------------ | ------ | ------ | --------- |
-| 0x07 | Toggle Item Request | Client | 7 | Item Code, 0x00 |
+| 0x11 | Toggle Item Request | Client | 7 | Item Code, 0x00 |
 | 0x13 | Status Update | Main Board @ 3.3 Hz | 28 | TODO |
 | 0x20 | Set Temperature Request | Client | 6 | Temperature (in deg F) |
+| 0x21 | Set Time Request | Client | 7 | Hours, Minutes |
+| 0x22 | Settings Request | Client | 8 | 3-byte Setting Code |
+| 0x23 | Filter Cycles Response | Main Board | 23 | TODO |
+| 0x24 | Information Response | Main Board | 25 | TODO |
+| 0x26 | Preferences Response | Main Board | 23 | TODO |
+| 0x27 | Set Preferences Request | Client | 7 | Preference Code, Preference Value |
+| 0x28 | Fault Log Response | Main Board | 15 | TODO |
 
 ## Examples
 Please use this section to post examples with the context in which they were collected.  It is easier to decode with more data!  Please try following the same format, with the delimiters and checksums removed for clarity.
