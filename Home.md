@@ -5,10 +5,19 @@
 * Python: https://github.com/garbled1/pybalboa
 * TypeScript/HomeKit: https://github.com/vincedarley/homebridge-plugin-bwaspa
 
-# Serial Protocol Decoding
+# Serial Protocol
 This section of the wiki is a sounding board for decoding of the serial protocol, and the verified/agreed upon results posted to [protocol.md](https://github.com/ccutrer/balboa_worldwide_app/blob/master/doc/protocol.md).  Text between question marks indicate unknown,  uncertain, or unverified items. Please help determine the purpose of each message, and each byte in each message by posting byte streams and their context in the Examples section.
 
-## Byte Order
+## Physical Layer
+The internal serial bus is [RS-485](https://en.wikipedia.org/wiki/RS-485) at 115200 baud, 8 bits per byte, no parity, 1 stop bit (115200/8-N-1).  The plug connector is a [Molex 430250400](https://www.molex.com/molex/products/part-detail/crimp_housings/0430250400) (or equivalent, see [here](https://www.amazon.com/gp/product/B07Z7X5KW1) or [here](https://www.amazon.com/gp/product/B00S6AEMN2)), with the pinout shown below.  Wire colors may vary.  Connections may be added by connecting to open receptacles on the Main Board, or using [Y-splitters](https://spacare.com/BalboaWaterGroupWi-FiY-CableSplitter25657.aspx).  Be sure to keep the wires twisted and/or wrapped to reduce noise injection.
+| Pin | Signal |
+| --- | --- |
+| 1 | RS-485 B (TX+/RX+/D+)
+| 2 | Supply (+12 to 15VDC)
+| 3 | Return (0VDC)
+| 4 | RS-485 A (TX-/RX-/D-)
+
+## Message Structure
 * Messages begin and end with a delimiter byte, 0x7E.
 * The first data byte is the message length (in bytes, not including the delimiters), with a minimum of 0x05.
 * The second data byte has been detected as one of 0x0A, 0x10, 0xFE, or 0xFF.  This is possibly a "source address" of the sender, as the main board accepts any value.  Possible mappings:
@@ -104,6 +113,52 @@ Arguments:
 | 23 | ?? | 0 |
 
 ?For 32-byte messages, byte 24 is somehow related to heating mode?
+
+#### Flags Byte 9
+| Bits | Flag | Values |
+| --- | --- | --- |
+| 0 | Temperature Scale | 0=&deg;F, 1=&deg;C |
+| 1 | Clock Mode | 0=12-hour, 1=24-hour |
+| 3-4 | Filter Mode | 0=OFF, 1=Cycle 1, 2=Cycle 2, 3=Cycle 1 and 2 |
+| 5-8 | ?? | 0 |
+
+#### Flags Byte  10
+| Bits | Flag | Values |
+| --- | --- | --- |
+| 0-1 | ?? | 0 |
+| 2 | Temperature Range | 0=Low, 1=High |
+| 4-5 | Heating State | ?0-2? |
+| 6-7 | ?? | 0 |
+
+#### Flags Byte  11
+| Bits | Flag | Values |
+| --- | --- | --- |
+| 0-1 | Pump 1 Status | 0=OFF, 1=Low, 2=High |
+| 2-3 | Pump 2 Status | 0=OFF, 1=Low, 2=High |
+| 4-5 | Pump 3 Status | 0=OFF, 1=Low, 2=High |
+| 6-7 | Pump 4 Status | 0=OFF, 1=Low, 2=High |
+
+#### Flags Byte  12
+| Bits | Flag | Values |
+| --- | --- | --- |
+| 0-1 | Pump 5 Status | 0=OFF, 1=Low, 2=High |
+| 2-3 | Pump 6 Status | 0=OFF, 1=Low, 2=High |
+| 4-8 | ?? | 0 |
+
+#### Flags Byte  13
+| Bits | Flag | Values |
+| --- | --- | --- |
+| 0 | ?? | 0 |
+| 1 | Circulation Pump Status | 0=OFF, 1=ON |
+| 2-3 | Blower Status | 0=OFF, 3=ON |
+| 4-7 | ?? | 0 |
+
+#### Flags Byte  14
+| Bits | Flag | Values |
+| --- | --- | --- |
+| 0-1 | Light 1 Status | 0=OFF, 3=ON |
+| 2-3 | Light 2 Status | 0=OFF, 3=ON |
+| 4-8 | ?? | 0 |
 
 ## Examples
 Please use this section to post examples with the context in which they were collected.  It is easier to decode with more data!  Please try following the same format, with the delimiters and checksums removed for clarity.
