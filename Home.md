@@ -1,3 +1,10 @@
+# Related Repositories
+* C++: https://github.com/MHotchin/BalboaSpaComms
+* NodeJS: https://github.com/rsrawley/spaControl
+* NodeRed/HomeKit: https://github.com/ntableman/Balboa-Spa-HomeKit
+* Python: https://github.com/garbled1/pybalboa
+* TypeScript/HomeKit: https://github.com/vincedarley/homebridge-plugin-bwaspa
+
 # Serial Protocol Decoding
 This section of the wiki is a sounding board for decoding of the serial protocol, and the verified/agreed upon results posted to [protocol.md](https://github.com/ccutrer/balboa_worldwide_app/blob/master/doc/protocol.md).  Please help determine the purpose of each message, and each byte in each message by posting byte streams and their context.
 
