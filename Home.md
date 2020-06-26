@@ -23,7 +23,7 @@ The internal serial bus is [RS-485](https://en.wikipedia.org/wiki/RS-485) at 115
 | --- | --- | --- |
 | 0 | Delimiter | 0x7E |
 | 1 | Length | N - 2 (minimum of 5) |
-| 2 | ?Source/Destination/Channel Address? | ?0x0A=WiFi Module, 0x10=Top Side Panel, 0xFE=??, 0xFF=Main Board/All? |
+| 2 | ?Channel? | ?0x0A=WiFi Module, 0x10=Top Side Panel, 0xFE=??, 0xFF=Broadcast? |
 | 3 | ?? | 0xAF when Byte 2 is 0xFF, otherwise 0xBF |
 | 4 | Type Code | [(see below)](#message-types) |
 | 5 to N - 2 | Arguments | Optional, fixed for each message type |
@@ -46,7 +46,7 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x22 | Settings Request | Client | 8 | Settings Code [(see below)](#settings-request) |
 | 0x23 | Filter Cycles Message | Client (write)/Main Board(read) | 12 | [(see below)](#filter-cycles-message) |
 | 0x24 | Information Response | Main Board | 25 | [(see below)](#information-response) |
-| 0x26 | Preferences Response | Main Board | 23 | TODO |
+| 0x26 | Preferences Response | Main Board | 23 | [(see below)](#preferences-response) |
 | 0x27 | Set Preferences Request | Client | 7 | Preference Code, Preference Value |
 | 0x28 | Fault Log Response | Main Board | 15 | TODO |
 | 0x2B | GFCI Test Response | Main Board | 6 | Result |
@@ -208,6 +208,7 @@ Length: 25
 
 Arguments:
 | Byte(s) | Name | Description/Values |
+| --- | --- | --- |
 | 0-3 | Software ID (SSID) | Displayed (in decimal) as "M<byte 0>_<byte 1> V<byte 2>[.<byte 3>]" |
 | 4-11 | System Model Number | ASCII-encoded string |
 | 12 | Current Configuration Setup Number | Refer to controller Tech Sheets |
@@ -215,6 +216,25 @@ Arguments:
 | 17 | ?Heater Voltage? | ?0x01=240? |
 | 18 | ?Heater Type? | ?0x0A=Standard? |
 | 19-20 |
+
+### Preferences Response
+The Main Board sends a Filter Cycles Message when a client sends the appropriate [Settings Request](#settings-request) (using the same Channel as the request) or when a client sends a [Set Preferences Request](#set-preferences-request) (using the broadcast Channel).
+
+Type Code: 0x26
+
+Length: 23
+
+Arguments:
+| Byte(s) | Name | Description/Values |
+| --- | --- | --- |
+| 0 | ?? | 0 |
+| 1 | Reminders | 0=OFF, 1=OFF |
+| 2 | ?? | 0 |
+| 3 | Temperature Scale | 0=&deg;F, 1=&deg;C |
+| 4 | Clock Mode | 0=12-hour, 1=24-hour |
+| 5 | ?? | 0 |
+| 6 | Dolphin Address | 0=none, 1-7=address |
+| 7-17 | ?? | 0 |
 
 ## Sequences
 The section defines the order of messages.
