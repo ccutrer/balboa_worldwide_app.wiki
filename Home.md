@@ -206,6 +206,12 @@ Arguments:
 | 18 | ?Heater Type? | ?0x0A=Standard? |
 | 19-20 |
 
+## Sequences
+The section defines the order of messages
+
+### Startup
+TODO
+
 ## Examples
 Please use this section to post examples with the context in which they were collected.  It is easier to decode with more data!  Please try following the same format, with the delimiters and checksums removed for clarity.
 ***
