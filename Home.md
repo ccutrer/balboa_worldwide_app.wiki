@@ -218,7 +218,7 @@ Arguments:
 | 19-20 |
 
 ### Preferences Response
-The Main Board sends a Filter Cycles Message when a client sends the appropriate [Settings Request](#settings-request) (using the same Channel as the request) or when a client sends a [Set Preferences Request](#set-preferences-request) (using the broadcast Channel).
+The Main Board sends a Preferences Response when a client sends the appropriate [Settings Request](#settings-request) (using the same Channel as the request) or when a client sends a [Set Preferences Request](#set-preferences-request) (using the broadcast Channel).
 
 Type Code: 0x26
 
