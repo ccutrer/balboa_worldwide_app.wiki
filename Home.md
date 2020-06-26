@@ -23,8 +23,8 @@ The internal serial bus is [RS-485](https://en.wikipedia.org/wiki/RS-485) at 115
 | --- | --- | --- |
 | 0 | Delimiter | 0x7E |
 | 1 | Length | N - 2 (minimum of 5) |
-| 2 | ?Source Address? | ?0x0A=WiFi Module, 0x10=Top Side Panel, 0xFE=??, 0xFF=Main Board? |
-| 3 | ?? | 0xAF or 0xBF |
+| 2 | ?Source/Destination/Channel Address? | ?0x0A=WiFi Module, 0x10=Top Side Panel, 0xFE=??, 0xFF=Main Board/All? |
+| 3 | ?? | 0xAF when Byte 2 is 0xFF, otherwise 0xBF |
 | 4 | Type Code | [(see below)](#message-types) |
 | 5 to N - 2 | Arguments | Optional, fixed for each message type |
 | N - 1 | Checksum | CRC-8 of bytes 1 through N-2, polynomial=0x07, initial=0x02, final XOR=0x02 |
@@ -44,7 +44,7 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x20 | Set Temperature Request | Client | 6 | Temperature in &deg;F |
 | 0x21 | Set Clock Request | Client | 7 | Hours, Minutes |
 | 0x22 | Settings Request | Client | 8 | Settings Code [(see below)](#settings-request) |
-| 0x23 | Filter Cycles Response | Main Board | 12 | [(see below)](#filter-cycles-response) |
+| 0x23 | Filter Cycles Message | Client (write)/Main Board(read) | 12 | [(see below)](#filter-cycles-message) |
 | 0x24 | Information Response | Main Board | 25 | [(see below)](#information-response) |
 | 0x26 | Preferences Response | Main Board | 23 | TODO |
 | 0x27 | Set Preferences Request | Client | 7 | Preference Code, Preference Value |
@@ -56,6 +56,8 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0xE0 | Toggle Sensor A/B Temperatures | Client | 6 | 0x03 |
 
 ### Toggle Item Request
+A Toggle Item Request is sent by a client to toggle a device or setting.  There is no response from the Main Board.
+
 Type Code: 0x11
 
 Length: 7
@@ -80,6 +82,8 @@ Arguments: Item Code, 0x00
 | 0x51 | Heat Mode (Ready/Rest) |
 
 ### Status Update
+The Status Update message is sent by the Main Board three times a second.
+
 Type Code: 0x13
 
 Length: 28 ?or 32?
@@ -161,6 +165,8 @@ Arguments:
 | 4-8 | ?? | 0 |
 
 ### Settings Request
+A Settings Request is sent by a client and the Main Board responds with the corresponding message.
+
 Type Code: 0x22
 
 Length: 8
@@ -174,7 +180,9 @@ Arguments:
 | 0x08 | Preferences | 0x00, 0x00 |
 | 0x20 | Fault Log | Entry Number (0-23, 0xFF is last fault), 0x00 |
 
-### Filter Cycles Response
+### Filter Cycles Message
+The Main Board sends a Filter Cycles Message when a client sends the appropriate [Settings Request](#settings-request). The client sends ta Filter Cycles Message to save/write filter cycle settings to the Main Board, which does not send a response.
+
 Type Code: 0x23
 
 Length: 12
@@ -192,6 +200,8 @@ Arguments:
 | 7 | Filter 2 Duration: Minutes | 0-59 |
 
 ### Information Response
+The Main Board sends a Filter Cycles Message when a client sends the appropriate [Settings Request](#settings-request).
+
 Type Code: 0x24
 
 Length: 25
@@ -207,7 +217,7 @@ Arguments:
 | 19-20 |
 
 ## Sequences
-The section defines the order of messages
+The section defines the order of messages.
 
 ### Startup
 TODO
