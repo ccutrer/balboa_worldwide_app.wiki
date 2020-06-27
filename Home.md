@@ -41,7 +41,7 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x06 | ?Ready for Client message? | Main Board @ 60 Hz | 5 | |
 | 0x07 | ?Nothing to Send? | ?Top Side Panel? @ 60 Hz | 5 | |
 | 0x11 | Toggle Item Request | Client | 7 | Item Code, 0x00 [(see below)](#toggle-item-request) |
-| 0x13 | Status Update | Main Board @ 3.3 Hz | 28 or 32 | [(see below)](#status-update) |
+| 0x13 | Status Update | Main Board @ 3.3 Hz | 27, 28 or 32 | [(see below)](#status-update) |
 | 0x20 | Set Temperature Request | Client | 6 | Temperature (scaled by Temperature Scale) |
 | 0x21 | Set Clock Request | Client | 7 | Hours, Minutes |
 | 0x22 | Settings Request | Client | 8 | Settings Code [(see below)](#settings-request) |
@@ -89,7 +89,7 @@ The Status Update message is sent by the Main Board three times a second.
 
 Type Code: 0x13
 
-Length: 28 or 32 ?Version dependent?
+Length: 27, 28, or 32 ?Version dependent?
 
 Arguments:
 | Byte | Name | Description/Values |
@@ -116,10 +116,9 @@ Arguments:
 | 19 | ?Clean-up Cycle? | ?0x00=N/A, 0x04=OFF, 0x0C=ON? |
 | 20 | Set Temperature | Temperature (scaled by Temperature Scale) |
 | 21 | A/B Temps | 0=OFF, 1=ON |
-| 22-23* | ?? | 0 |
-| 24* | M8 Cycle Time | 0=OFF, 30, 60, 90, or 120 (in minutes) |
-| 25-26* | ?? | 0 |
-\* 32-byte messages only
+| 22-23 | ?? | 0 |
+| 24 | M8 Cycle Time | 0=OFF, 30, 60, 90, or 120 (in minutes) |
+| 25-26 | ?? | 0 |
 
 #### Flags Byte 9
 | Bits | Flag | Values |
@@ -355,6 +354,7 @@ DIP Switches (1-10): 0100000000
 
 MESSAGES
 ========
+1C FF AF 13 00 00 49 09 25 00 00 00 00 01 00 01 00 00 00 00 00 00 00 00 49 00 00 (27-byte Status Message)
 14 10 BF 25 02 02 32 63 50 68 20 07 01 (Settings 0x04 Response)
 09 10 BF 29 15 00 00 0F (Settings 0x40 Response)
 0B 10 BF 2E 2A 00 01 50 (3 2-speed pumps, 1 light, no circ/blower)
