@@ -275,7 +275,7 @@ Arguments:
 | --- | --- | --- |
 | 0 | Total Entries | 0-24 |
 | 1 | Entry Number | 0-23 (0=Entry #1) |
-| 2 | Message Code | TODO |
+| 2 | Message Code | [(see below)](#fault-message-codes) |
 | 3 | Days Ago | ?0-255? |
 | 4 | Time: Hour | 0-23 |
 | 5 | Time: Minute | 0-59 |
@@ -283,6 +283,28 @@ Arguments:
 | 7 | Set Temperature | Temperature (scaled by Temperature Scale) |
 | 8 | Sensor A Temperature | Temperature (scaled by Temperature Scale) |
 | 9 | Sensor B Temperature | Temperature (scaled by Temperature Scale) |
+
+#### Fault Message Codes
+| Code | Message |
+| --- | --- |
+| 15 | Sensors are out of sync |
+| 16 | The water flow is low |
+| 17 | The water flow has failed |
+| 19 | Priming Mode |
+| 20 | The clock has failed |
+| 21 | The settings have been reset |
+| 22 | Program memory failure |
+| 26 | Sensors are out of sync -- Call for service |
+| 27 | The heater is dry |
+| 28 | The heater may be dry |
+| 29 | The water is too hot |
+| 30 | The heater is too hot |
+| 31 | Sensor A Fault |
+| 32 | Sensor B Fault |
+| 34 | A pump may be stuck on |
+| 35 | Hot fault |
+| 36 | The GFCI test failed |
+| 37 | Hold Mode |
 
 ### Configuration Response
 A Configuration Response is sent by the Main Board after a client sends the appropriate [Settings Request](#settings-request).
