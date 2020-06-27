@@ -48,7 +48,7 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x24 | Information Response | Main Board | 25 | [(see below)](#information-response) |
 | 0x26 | Preferences Response | Main Board | 23 | [(see below)](#preferences-response) |
 | 0x27 | Set Preferences Request | Client | 7 | Preference Code, Preference Value [(see below)](#set-preferences-request) |
-| 0x28 | Fault Log Response | Main Board | 15 | TODO |
+| 0x28 | Fault Log Response | Main Board | 15 | [(see below)](#fault-log-response) |
 | 0x2B | GFCI Test Response | Main Board | 6 | Result |
 | 0x2E | TODO | Main Board | 11 | TODO |
 | 0x92 | Set WiFi Settings Request | App | 106 | TODO |
@@ -218,7 +218,7 @@ Arguments:
 | 19-20 |
 
 ### Preferences Response
-The Main Board sends a Preferences Response when a client sends the appropriate [Settings Request](#settings-request) (using the same Channel as the request) or when a client sends a [Set Preferences Request](#set-preferences-request) (using the broadcast Channel).
+A Preferences Response is sent by the Main Board after a client sends the appropriate [Settings Request](#settings-request) (using the same Channel as the request) or when a client sends a [Set Preferences Request](#set-preferences-request) (using the broadcast Channel).
 
 Type Code: 0x26
 
@@ -250,6 +250,27 @@ Arguments:
 | 0x01 | Temperature Scale | 0=1&deg;F, 1=0.5&deg;C |
 | 0x02 | Clock Mode | 0=12-hour, 1=24-hour |
 | 0x03 | Dolphin Addres | 0=none, 1-7=address |
+
+### Fault Log Response
+A Fault Log Response is sent by the Main Board after a client sends the appropriate [Settings Request](#settings-request).
+
+Type Code: 0x28
+
+Length: 15
+
+Arguments:
+| Byte | Name | Values |
+| --- | --- | --- |
+| 0 | Total Entries | 0-24 |
+| 1 | Entry Number | 0-23 (0=Entry #1) |
+| 2 | Message Code | TODO |
+| 3 | Days Ago | ?0-255? |
+| 4 | Time: Hour | 0-23 |
+| 5 | Time: Minute | 0-59 |
+| 6 | Flags | TODO |
+| 7 | Set Temperature | Temperature (scaled by Temperature Scale) |
+| 8 | Sensor A Temperature | Temperature (scaled by Temperature Scale) |
+| 9 | Sensor B Temperature | Temperature (scaled by Temperature Scale) |
 
 ## Sequences
 The section defines the order of messages.
