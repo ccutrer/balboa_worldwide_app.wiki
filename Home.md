@@ -41,13 +41,13 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x07 | ?Nothing to Send? | ?Top Side Panel? @ 60 Hz | 5 | |
 | 0x11 | Toggle Item Request | Client | 7 | Item Code, 0x00 [(see below)](#toggle-item-request) |
 | 0x13 | Status Update | Main Board @ 3.3 Hz | 28 | [(see below)](#status-update) |
-| 0x20 | Set Temperature Request | Client | 6 | Temperature in &deg;F |
+| 0x20 | Set Temperature Request | Client | 6 | Temperature (scaled by Temperature Scale) |
 | 0x21 | Set Clock Request | Client | 7 | Hours, Minutes |
 | 0x22 | Settings Request | Client | 8 | Settings Code [(see below)](#settings-request) |
 | 0x23 | Filter Cycles Message | Client (write)/Main Board(read) | 12 | [(see below)](#filter-cycles-message) |
 | 0x24 | Information Response | Main Board | 25 | [(see below)](#information-response) |
 | 0x26 | Preferences Response | Main Board | 23 | [(see below)](#preferences-response) |
-| 0x27 | Set Preferences Request | Client | 7 | Preference Code, Preference Value |
+| 0x27 | Set Preferences Request | Client | 7 | Preference Code, Preference Value [(see below)](#set-preferences-request) |
 | 0x28 | Fault Log Response | Main Board | 15 | TODO |
 | 0x2B | GFCI Test Response | Main Board | 6 | Result |
 | 0x2E | TODO | Main Board | 11 | TODO |
@@ -93,7 +93,7 @@ Arguments:
 | --- | --- | --- |
 |  0 | Hold Mode | 0=OFF, 5=ON, ?0x14, 0x17? |
 |  1 | Priming Mode | 0=OFF, 1=ON, ?0x04, 0x05, 0x42? |
-|  2 | Current Temperature | Temperature in &deg;F, 0xFF if unknown |
+|  2 | Current Temperature | Temperature (scaled by Temperature Scale), 0xFF if unknown |
 |  3 | Clock: Hour | 0-23 |
 |  4 | Clock: Minute | 0-59 |
 |  5 | Heating Mode | 0=Ready, 1=Rest, 3=Ready-in-Rest |
@@ -111,7 +111,7 @@ Arguments:
 | 17 | ?? | 0 |
 | 18 | ?? | 0 |
 | 19 | ?Clean-up Cycle? | ?0x00=N/A, 0x04=OFF, 0x0C=ON? |
-| 20 | Set Temperature | Temperature in &deg;F |
+| 20 | Set Temperature | Temperature (scaled by Temperature Scale) |
 | 21 | A/B Temps | 0=OFF, 1=ON |
 | 22 | ?? | 0 |
 | 23 | ?? | 0 |
@@ -121,7 +121,7 @@ Arguments:
 #### Flags Byte 9
 | Bits | Flag | Values |
 | --- | --- | --- |
-| 0 | Temperature Scale | 0=&deg;F, 1=&deg;C |
+| 0 | Temperature Scale | 0=1&deg;F, 1=0.5&deg;C |
 | 1 | Clock Mode | 0=12-hour, 1=24-hour |
 | 3-4 | Filter Mode | 0=OFF, 1=Cycle 1, 2=Cycle 2, 3=Cycle 1 and 2 |
 | 5-8 | ?? | 0 |
@@ -230,11 +230,26 @@ Arguments:
 | 0 | ?? | 0 |
 | 1 | Reminders | 0=OFF, 1=OFF |
 | 2 | ?? | 0 |
-| 3 | Temperature Scale | 0=&deg;F, 1=&deg;C |
+| 3 | Temperature Scale | 0=1&deg;F, 1=0.5&deg;C |
 | 4 | Clock Mode | 0=12-hour, 1=24-hour |
 | 5 | ?? | 0 |
 | 6 | Dolphin Address | 0=none, 1-7=address |
 | 7-17 | ?? | 0 |
+
+### Set Preferences Request
+A Set Preferences Request is sent by a client and the Main Board responds with a [Preferences Response](#preferences-response).
+
+Type Code: 0x27
+
+Length: 7
+
+Arguments:
+| Preference Code | Name | Values |
+| --- | --- | --- |
+| 0x00 | Reminders | 0=OFF, 1=ON |
+| 0x01 | Temperature Scale | 0=1&deg;F, 1=0.5&deg;C |
+| 0x02 | Clock Mode | 0=12-hour, 1=24-hour |
+| 0x03 | Dolphin Addres | 0=none, 1-7=address |
 
 ## Sequences
 The section defines the order of messages.
