@@ -57,6 +57,7 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x92 | Set WiFi Settings Request | App | 106 | TODO |
 | 0x94 | ?? | ?? | 29 | TODO |
 | 0xE0 | Toggle Sensor A/B Temperatures | Client | 6 | 0x03 |
+| 0xE1 | ?Error? | Main Board @ ?Hz | 12 | ?? |
 
 ### Toggle Item Request
 A Toggle Item Request is sent by a client to toggle a device or setting.  There is no response from the Main Board.
@@ -94,15 +95,15 @@ Length: 27, 28, or 32 ?Version dependent?
 Arguments:
 | Byte | Name | Description/Values |
 | --- | --- | --- |
-|  0 | Hold Mode | 0=OFF, 5=ON, ?0x14, 0x17? |
-|  1 | Priming Mode | 0=OFF, 1=ON, ?0x04, 0x05, 0x42? |
+|  0 | Flags Byte 0 | 0x00=None, 0x05=Hold Mode, ?0x14=A/B Temps ON?, 0x17=?? |
+|  1 | Priming Mode | 0x00=OFF, 0x01=ON, 0x04=??, 0x05=??, 0x42=?? |
 |  2 | Current Temperature | Temperature (scaled by Temperature Scale), 0xFF if unknown |
 |  3 | Clock: Hour | 0-23 |
 |  4 | Clock: Minute | 0-59 |
 |  5 | Heating Mode | 0=Ready, 1=Rest, 3=Ready-in-Rest |
 |  6 | ?? | 0 |
-|  7 | ?? | 0 |
-|  8 | ?? | 0 |
+|  7 | Sensor A Temperature / Hold Timer | Minutes if Hold Mode else Temperature (scaled by Temperature Scale) if A/B Temps else 0x00 |
+|  8 | Sensor B Temperature | 0x00 if A/B Temps if OFF else Temperature (scaled by Temperature Scale) |
 |  9 | Flags Byte 9 | Temperature Scale, Clock Mode, Filter Mode [(see below)](#flags-byte-9) |
 | 10 | Flags Byte 10 | Heating, Temperature Range [(see below)](#flags-byte-10) |
 | 11 | Flags Byte 11 | Pumps 1-4 Status [(see below)](#flags-byte-11) |
@@ -303,7 +304,7 @@ Arguments:
 | 34 | A pump may be stuck on |
 | 35 | Hot fault |
 | 36 | The GFCI test failed |
-| 37 | Hold Mode |
+| 37 | Standby Mode (Hold Mode) |
 
 ### Configuration Response
 A Configuration Response is sent by the Main Board after a client sends the appropriate [Settings Request](#settings-request).
