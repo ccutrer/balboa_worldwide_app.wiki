@@ -32,25 +32,28 @@ The internal serial bus is [RS-485](https://en.wikipedia.org/wiki/RS-485) at 115
 
 ## Message Types
 Clients are essentially devices on the RS-485 bus other than the Main Board, such as Top Side Panels, WiFi Modules, or the App.
-| Type Code | Assumed Name | Sender | Length | Arguments |
+| Type Code | Name | Sender | Length | Arguments |
 | --- | --- | --- | --- | --- |
 | 0x00 | ?? | ? @ 1 Hz | 5 | |
+| 0x00 | ?Settings 0x10 Response? | Main Board | 26 | All 0x00 |
 | 0x04 | ?? | Client | 5 | |
 | 0x05 | ?? | Main Board | 8 | ?? |
 | 0x06 | ?Ready for Client message? | Main Board @ 60 Hz | 5 | |
 | 0x07 | ?Nothing to Send? | ?Top Side Panel? @ 60 Hz | 5 | |
 | 0x11 | Toggle Item Request | Client | 7 | Item Code, 0x00 [(see below)](#toggle-item-request) |
-| 0x13 | Status Update | Main Board @ 3.3 Hz | 28 | [(see below)](#status-update) |
+| 0x13 | Status Update | Main Board @ 3.3 Hz | 28 or 32 | [(see below)](#status-update) |
 | 0x20 | Set Temperature Request | Client | 6 | Temperature (scaled by Temperature Scale) |
 | 0x21 | Set Clock Request | Client | 7 | Hours, Minutes |
 | 0x22 | Settings Request | Client | 8 | Settings Code [(see below)](#settings-request) |
 | 0x23 | Filter Cycles Message | Client (write)/Main Board(read) | 12 | [(see below)](#filter-cycles-message) |
 | 0x24 | Information Response | Main Board | 25 | [(see below)](#information-response) |
+| 0x25 | ?Settings 0x40 Response? | Main Board | 23 | TODO |
 | 0x26 | Preferences Response | Main Board | 23 | [(see below)](#preferences-response) |
 | 0x27 | Set Preferences Request | Client | 7 | Preference Code, Preference Value [(see below)](#set-preferences-request) |
 | 0x28 | Fault Log Response | Main Board | 15 | [(see below)](#fault-log-response) |
-| 0x2B | GFCI Test Response | Main Board | 6 | Result |
-| 0x2E | TODO | Main Board | 11 | TODO |
+| 0x29 | ?Settings 0x10 Response? | Main Board | 9 | TODO |
+| 0x2B | GFCI Test Response | Main Board | 6 | Result (0=FAIL, 1=PASS) |
+| 0x2E | Configuration Response | Main Board | 11 | [(see below)](#configuration-response) |
 | 0x92 | Set WiFi Settings Request | App | 106 | TODO |
 | 0x94 | ?? | ?? | 29 | TODO |
 | 0xE0 | Toggle Sensor A/B Temperatures | Client | 6 | 0x03 |
@@ -86,7 +89,7 @@ The Status Update message is sent by the Main Board three times a second.
 
 Type Code: 0x13
 
-Length: 28 ?or 32?
+Length: 28 or 32 ?Version dependent?
 
 Arguments:
 | Byte | Name | Description/Values |
@@ -113,10 +116,10 @@ Arguments:
 | 19 | ?Clean-up Cycle? | ?0x00=N/A, 0x04=OFF, 0x0C=ON? |
 | 20 | Set Temperature | Temperature (scaled by Temperature Scale) |
 | 21 | A/B Temps | 0=OFF, 1=ON |
-| 22 | ?? | 0 |
-| 23 | ?? | 0 |
-
-?For 32-byte messages, byte 24 is somehow related to heating mode?
+| 22-23* | ?? | 0 |
+| 24* | M8 Cycle Time | 0=OFF, 30, 60, 90, or 120 (in minutes) |
+| 25-26* | ?? | 0 |
+\* 32-byte messages only
 
 #### Flags Byte 9
 | Bits | Flag | Values |
@@ -177,8 +180,12 @@ Arguments:
 | 0x00 | Configuration | 0x00, 0x01 |
 | 0x01 | Filter Cycles | 0x00, 0x00 |
 | 0x02 | Information | 0x00, 0x00 |
+| 0x04 | ?? | 0x00, 0x00 |
 | 0x08 | Preferences | 0x00, 0x00 |
+| 0x10 | ?? | 0x00,0x00 |
 | 0x20 | Fault Log | Entry Number (0-23, 0xFF is last fault), 0x00 |
+| 0x40 | ?? | 0x00, 0x00 |
+| 0x80 | GFCI Test | 0x00, 0x00 |
 
 ### Filter Cycles Message
 The Main Board sends a Filter Cycles Message when a client sends the appropriate [Settings Request](#settings-request). The client sends ta Filter Cycles Message to save/write filter cycle settings to the Main Board, which does not send a response.
@@ -232,9 +239,11 @@ Arguments:
 | 2 | ?? | 0 |
 | 3 | Temperature Scale | 0=1&deg;F, 1=0.5&deg;C |
 | 4 | Clock Mode | 0=12-hour, 1=24-hour |
-| 5 | ?? | 0 |
+| 5 | Clean-up Cycle | 0=OFF, 1-8 (30 minute increments) |
 | 6 | Dolphin Address | 0=none, 1-7=address |
-| 7-17 | ?? | 0 |
+| 7 | ?? | 0 |
+| 8 | M8 Artificial Intelligence | 0=OFF, 1=ON |
+| 9-17 | ?? | 0 |
 
 ### Set Preferences Request
 A Set Preferences Request is sent by a client and the Main Board responds with a [Preferences Response](#preferences-response).
@@ -244,12 +253,15 @@ Type Code: 0x27
 Length: 7
 
 Arguments:
-| Preference Code | Name | Values |
+| Preference Code | Name | Preference Values |
 | --- | --- | --- |
 | 0x00 | Reminders | 0=OFF, 1=ON |
 | 0x01 | Temperature Scale | 0=1&deg;F, 1=0.5&deg;C |
 | 0x02 | Clock Mode | 0=12-hour, 1=24-hour |
-| 0x03 | Dolphin Addres | 0=none, 1-7=address |
+| 0x03 | Clean-up Cycle | 0=OFF, 1-8 (30 minute increments) |
+| 0x04 | Dolphin Address | 0=none, 1-7=address |
+| 0x05 | ?? | ?? |
+| 0x06 | M8 Artificial Intelligence | 0=OFF, 1=ON |
 
 ### Fault Log Response
 A Fault Log Response is sent by the Main Board after a client sends the appropriate [Settings Request](#settings-request).
@@ -272,6 +284,23 @@ Arguments:
 | 8 | Sensor A Temperature | Temperature (scaled by Temperature Scale) |
 | 9 | Sensor B Temperature | Temperature (scaled by Temperature Scale) |
 
+### Configuration Response
+A Configuration Response is sent by the Main Board after a client sends the appropriate [Settings Request](#settings-request).
+
+Type Code: 0x2E
+
+Length: 11
+
+Arguments
+| Byte | Name | Values |
+| --- | --- | --- |
+| 0 | Pumps 1-4 | Bits N to N+1: Pump N/2+1 (0=None, 1=1-speed, 2=2-speed) |
+| 1 | Pumps 5-6 | Bits 0-1: Pump 5, Bits 6-7: Pump 6 (0=None, 1=1-speed, 2=2-speed) |
+| 2 | Lights | Bits 0-1: Light 1, Bits 6-7: Light 2 (0=None, 1=Present)  |
+| 3 | Flags Byte 3 | ?Bits 0-1: Blower, Bit 7: Circulation Pump? |
+| 4 | Flags Byte 4 | ?Bit 0: Aux 1, Bit 1: Aux 2, Bits 4-5: Mister? |
+| 5 | ?? | 0x00 |
+
 ## Sequences
 The section defines the order of messages.
 
@@ -282,16 +311,35 @@ TODO
 Please use this section to post examples with the context in which they were collected.  It is easier to decode with more data!  Please try following the same format, with the delimiters and checksums removed for clarity.
 ***
 ```
+HARDWARE
+========
 Spa Pack: CSTBP1C3 (56117-04)
 Main Board: CSTBP1C (56118-03)
 Expansion Board: 2RELAYS (55865)
+Tech Sheet: 55963-02
 Top Side Panel: TP900
-DIP Switches (1-10): 0100000000
 Connection: Raspberry Pi with JBtek RS-485 USB Adapter
+
+INFORMATION
+===========
+SSID: M100_210 V6
+System Model: CSTBP3UL
+Current Setup: 2
+Configuration Signature: 57072108
+Heater Voltage: 240
+Heater Type: Standard
+DIP Switches (1-10): 0100000000
+25 10 BF 24 64 D2 06 00 43 53 54 42 50 33 55 4C 02 57 07 21 080 01 0A 02 00
+
+MESSAGES
+========
+14 10 BF 25 02 02 32 63 50 68 20 07 01 (Settings 0x04 Response)
+09 10 BF 29 15 00 00 0F (Settings 0x40 Response)
+0B 10 BF 2E 2A 00 01 50 (3 2-speed pumps, 1 light, no circ/blower)
 
 Seen @ 60Hz:
 05 10 BF 06 (Thought to be the Main Board's "your turn to send")
-05 10 BF 07 (~2ms later, or 40 degrees phase shift...maybe for a second client?)
+05 10 BF 07 (~2ms later, or 40 degrees phase shift)
 
 Seen @ 1Hz:
 05 FE BF 00
