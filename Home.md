@@ -34,14 +34,18 @@ The internal serial bus is [RS-485](https://en.wikipedia.org/wiki/RS-485) at 115
 Clients are essentially devices on the RS-485 bus other than the Main Board, such as Top Side Panels, WiFi Modules, or the App.
 | Type Code | Name | Sender | Length | Arguments |
 | --- | --- | --- | --- | --- |
-| 0x00 | ?? | ? @ 1 Hz | 5 | |
 | 0x00 | ?Settings 0x10 Response? | Main Board | 26 | All 0x00 |
+| 0x00 | New Client Clear to Send | Main Board @ 1 Hz | 5 | |
+| 0x01 | Channel Assignment Request | Client | 8 | ?0x02, 0xF1, 0x73? |
+| 0x02 | ?Channel Assignment Response? | ?Main Board? | 8 | Channel, ?0xF1, 0x73? |
+| 0x03 | ?Channel Assignment Acknowledge? | ?Client? | 5 | |
 | 0x04 | ?? | Client | 5 | |
 | 0x05 | ?? | Main Board | 8 | ?? |
 | 0x06 | Clear to Send | Main Board @ 60 Hz | 5 | |
-| 0x07 | ?Nothing to Send? | ?Top Side Panel? @ 60 Hz | 5 | |
+| 0x07 | Nothing to Send | Client | 5 | |
 | 0x11 | Toggle Item Request | Client | 7 | Item Code, 0x00 [(see below)](#toggle-item-request) |
-| 0x13 | Status Update | Main Board @ 3.3 Hz | 27, 28 or 32 | [(see below)](#status-update) |
+| 0x12 | ?Initial Clear to Send? | ?Main Board? | 22 |
+| 0x13 | Status Update | Main Board @ 3.3 Hz | 27, 28, or 32 | [(see below)](#status-update) |
 | 0x20 | Set Temperature Request | Client | 6 | Temperature (scaled by Temperature Scale) |
 | 0x21 | Set Clock Request | Client | 7 | Hours, Minutes |
 | 0x22 | Settings Request | Client | 8 | Settings Code [(see below)](#settings-request) |
@@ -377,5 +381,13 @@ Seen @ 60Hz:
 
 Seen @ 1Hz:
 05 FE BF 00
+
+When TP900 plugged in: (other "normal" traffic also present)
+05 FE BF 00 (Main Board: "any new clients?")
+08 FE BF 01 02 F1 73 (~8 ms later, TP900: "I'm new")
+08 FE BF 02 11 F1 93 (~50 ms later, new channel is 11)
+05 11 BF 03          (~1 ms later)
+16 11 BF 12 02 00 04 05 06 11 1B 00 00 00 00 00 00 04 05 11 06 (~33 ms later)
+05 11 BF 07          (~1 ms later, and ~1ms after every Clear To Send on channel 11)
 ```
 ***
