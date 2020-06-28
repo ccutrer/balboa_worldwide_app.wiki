@@ -38,7 +38,7 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x00 | ?Settings 0x10 Response? | Main Board | 26 | All 0x00 |
 | 0x04 | ?? | Client | 5 | |
 | 0x05 | ?? | Main Board | 8 | ?? |
-| 0x06 | ?Ready for Client message? | Main Board @ 60 Hz | 5 | |
+| 0x06 | Clear to Send | Main Board @ 60 Hz | 5 | |
 | 0x07 | ?Nothing to Send? | ?Top Side Panel? @ 60 Hz | 5 | |
 | 0x11 | Toggle Item Request | Client | 7 | Item Code, 0x00 [(see below)](#toggle-item-request) |
 | 0x13 | Status Update | Main Board @ 3.3 Hz | 27, 28 or 32 | [(see below)](#status-update) |
@@ -58,6 +58,13 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x94 | ?? | ?? | 29 | TODO |
 | 0xE0 | Toggle Sensor A/B Temperatures | Client | 6 | 0x03 |
 | 0xE1 | ?Error? | Main Board @ ?Hz | 12 | ?? |
+
+### Clear to Send
+A Clear to Send message is sent by the Main Board at 60 Hz, unless it is sending another message.  This message is for flow control (prevents collisions on the RS-485 bus), as indicates it is safe for a client to send a message.  Therefore, a client should only send messages immediately after detecting a Clear to Send message.
+
+Type Code: 0x06
+
+Length: 5
 
 ### Toggle Item Request
 A Toggle Item Request is sent by a client to toggle a device or setting.  There is no response from the Main Board.
