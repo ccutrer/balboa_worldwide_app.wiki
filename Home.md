@@ -86,11 +86,15 @@ Arguments: Item Code, 0x00
 | 0x51 | Heat Mode (Ready/Rest) |
 
 ### Status Update
-The Status Update message is sent by the Main Board three times a second.
+The Status Update message is sent by the Main Board three times a second. The length varies based on the SSID version, as additional features have been added in later versions.
 
 Type Code: 0x13
 
-Length: 27, 28, or 32 ?Version dependent?
+Length:
+| SSID | Length |
+| M100_210 V6.0 | 28 |
+| M100_220 V20.0 | 29 |
+| M100_201 V44.0 | 32 |
 
 Arguments:
 | Byte | Name | Description/Values |
