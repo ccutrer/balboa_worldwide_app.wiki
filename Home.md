@@ -10,7 +10,7 @@
 This section of the wiki is a sounding board for decoding of the serial protocol, and the verified/agreed upon results posted to [protocol.md](https://github.com/ccutrer/balboa_worldwide_app/blob/master/doc/protocol.md).  Text between question marks indicate unknown,  uncertain, or unverified items. Please help determine the purpose of each message, and each byte in each message by posting byte streams and their context in the Examples section.
 
 ## Physical Layer
-The internal serial bus is [RS-485](https://en.wikipedia.org/wiki/RS-485) at 115200 baud, 8 bits per byte, no parity, 1 stop bit (115200/8-N-1).  The plug connector is a [Molex 430250400](https://www.molex.com/molex/products/part-detail/crimp_housings/0430250400) (or equivalent, see [here](https://www.amazon.com/gp/product/B07Z7X5KW1) or [here](https://www.amazon.com/gp/product/B00S6AEMN2)), with the pinout shown below.  Wire colors may vary.  Connections may be added by connecting to open receptacles on the Main Board, or using [Y-splitters](https://spacare.com/BalboaWaterGroupWi-FiY-CableSplitter25657.aspx).  Be sure to keep the wires twisted and/or wrapped to reduce noise injection.
+The internal serial bus is [RS-485](https://en.wikipedia.org/wiki/RS-485) at 115200 baud, 8 bits per byte, no parity, 1 stop bit (115200/8-N-1).  The plug connector is a [Molex 430250400](https://www.molex.com/molex/products/part-detail/crimp_housings/0430250400) (or equivalent, see [here](https://www.amazon.com/gp/product/B07Z7X5KW1) or [here](https://www.amazon.com/gp/product/B00S6AEMN2)), with the pinout shown below.  Wire colors may vary.  Connections may be added by connecting to open receptacles on the Main Board, or using [Y-splitters](https://spacare.com/BalboaWaterGroupWi-FiY-CableSplitter25657.aspx).  Be sure to keep the wires twisted and/or wrapped to reduce noise injection.  It is also recommended to attach pin 3 to the return of the connecting device to reduce common-mode voltage.
 | Pin | Signal |
 | --- | --- |
 | 1 | RS-485 B (TX+/RX+/D+)
@@ -80,6 +80,7 @@ Length: 7
 Arguments: Item Code, 0x00
 | Item Code | Item |
 | --- | --- |
+| 0x01 | Priming Mode |
 | 0x04 | Pump 1 |
 | 0x05 | Pump 2 |
 | 0x06 | Pump 3 |
@@ -382,7 +383,35 @@ Seen @ 60Hz:
 Seen @ 1Hz:
 05 FE BF 00
 
-When TP900 plugged in: (other "normal" traffic also present)
+Main Board power-on w/TP900:
+05 0A BF 04
+05 0C BF 04 (~3 ms later)
+05 10 BF 04 (~3 ms later)
+05 11 BF 04 (~3 ms later)
+... (channel increments by one) ...
+05 3E BF 04 (~3 ms later)
+05 3F BF 04 (~3 ms later)
+06 FF AF 2B 00 (~7 ms later)
+16 FF AF 12 02 00 04 05 06 11 1B 00 00 00 00 00 00 04 05 11 06 (~50 ms later)
+16 FF AF 14 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 (~15 ms later)
+16 FF AF 12 01 04 05 06 01 91 02 00 00 00 00 00 00 00 00 00 00 (~217 ms later)
+16 FF AF 14 01 04 05 11 28 00 00 00 00 00 00 00 00 00 00 00 00 (~15 ms later)
+05 FE BF 00 (~716 ms later)
+08 FE BF 01 02 F2 47 (~1 ms later)
+08 FE BF 02 10 F2 47 (~15 ms later)
+05 10 BF 03 (~1 ms later)
+05 10 BF 06 (~15 ms later)
+05 10 BF 07 (~1 ms later)
+... (normal traffic) ...
+1C FF AF 13 01 04 00 00 00 00 00 64 4D 00 02 00 00 00 00 00 00 00 00 00 62 00 00 (~120 ms later, first Status Update)
+... (normal traffic) ...
+16 10 BF 12 02 00 04 05 06 11 1B 00 00 00 00 00 00 04 05 11 06 (~235 ms later)
+... (normal traffic) ...
+08 10 BF 22 04 00 00 (~365 ms later)
+0E 10 BF 25 02 02 32 63 50 68 20 07 01 (~5 ms later)
+... (normal traffic) ...
+
+When TP900 plugged in after Main Board already on: (normal traffic interleaved, but now shown)
 05 FE BF 00 (Main Board: "any new clients?")
 08 FE BF 01 02 F1 73 (~8 ms later, TP900: "I'm new")
 08 FE BF 02 11 F1 93 (~50 ms later, new channel is 11)
