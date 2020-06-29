@@ -23,7 +23,7 @@ The internal serial bus is [RS-485](https://en.wikipedia.org/wiki/RS-485) at 115
 | --- | --- | --- |
 | 0 | Delimiter | 0x7E |
 | 1 | Length | N - 2 (minimum of 5) |
-| 2 | ?Channel? | ?0x0A=WiFi Module, 0x10=Top Side Panel, 0xFE=??, 0xFF=Broadcast? |
+| 2 | Channel | 0xFE=Channel Assignment, 0xFF=Multicast, others (0x0A, 0x0C, 0x10-0x3F)=Unicast (one per Client) |
 | 3 | ?? | 0xAF when Byte 2 is 0xFF, otherwise 0xBF |
 | 4 | Type Code | [(see below)](#message-types) |
 | 5 to N - 2 | Arguments | Optional, fixed for each message type |
@@ -39,7 +39,7 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x01 | Channel Assignment Request | Client | 8 | ?0x02, 0xF1, 0x73? |
 | 0x02 | ?Channel Assignment Response? | ?Main Board? | 8 | Channel, ?0xF1, 0x73? |
 | 0x03 | ?Channel Assignment Acknowledge? | ?Client? | 5 | |
-| 0x04 | ?? | Client | 5 | |
+| 0x04 | ?? | Main Board | 5 | |
 | 0x05 | ?? | Main Board | 8 | ?? |
 | 0x06 | Clear to Send | Main Board @ 60 Hz | 5 | |
 | 0x07 | Nothing to Send | Client | 5 | |
