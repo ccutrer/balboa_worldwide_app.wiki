@@ -111,8 +111,8 @@ Length:
 Arguments:
 | Byte | Name | Description/Values |
 | --- | --- | --- |
-|  0 | Flags Byte 0 | 0x00=None, 0x05=Hold Mode, ?0x14=A/B Temps ON?, 0x17=?? |
-|  1 | Priming Mode | 0x00=OFF, 0x01=ON, 0x04=??, 0x05=??, 0x42=?? |
+|  0 | Flags Byte 0 | 0x00=None, 0x01=Initializing, 0x05=Hold Mode, ?0x14=A/B Temps ON?, 0x17=?? |
+|  1 | ?Initialization Mode? | 0x00=Idle, 0x01=Priming Mode, 0x04=?Stage 1?, 0x05=?Stage 3?, 0x42=?Stage 2? |
 |  2 | Current Temperature | Temperature (scaled by Temperature Scale), 0xFF if unknown |
 |  3 | Clock: Hour | 0-23 |
 |  4 | Clock: Minute | 0-59 |
