@@ -36,7 +36,7 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | --- | --- | --- | --- | --- |
 | 0x00 | ?Settings 0x10 Response? | Main Board | 26 | All 0x00 |
 | 0x00 | New Client Clear to Send | Main Board @ 1 Hz | 5 | |
-| 0x01 | Channel Assignment Request | Client | 8 | ?0x02, 0xF1, 0x73? |
+| 0x01 | Channel Assignment Request | Client | 8 | ?? |
 | 0x02 | ?Channel Assignment Response? | ?Main Board? | 8 | Channel, ?0xF1, 0x73? |
 | 0x03 | ?Channel Assignment Acknowledge? | ?Client? | 5 | |
 | 0x04 | ?? | Main Board | 5 | |
@@ -49,7 +49,7 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x20 | Set Temperature Request | Client | 6 | Temperature (scaled by Temperature Scale) |
 | 0x21 | Set Clock Request | Client | 7 | Hours, Minutes |
 | 0x22 | Settings Request | Client | 8 | Settings Code [(see below)](#settings-request) |
-| 0x23 | Filter Cycles Message | Client (write)/Main Board(read) | 12 | [(see below)](#filter-cycles-message) |
+| 0x23 | Filter Cycles Message | Client (write)/Main Board (read) | 12 | [(see below)](#filter-cycles-message) |
 | 0x24 | Information Response | Main Board | 25 | [(see below)](#information-response) |
 | 0x25 | ?Settings 0x40 Response? | Main Board | 23 | TODO |
 | 0x26 | Preferences Response | Main Board | 23 | [(see below)](#preferences-response) |
@@ -383,7 +383,7 @@ Seen @ 60Hz:
 Seen @ 1Hz:
 05 FE BF 00
 
-Main Board power-on w/TP900:
+Main Board power-on with TP900:
 05 0A BF 04
 05 0C BF 04 (~3 ms later)
 05 10 BF 04 (~3 ms later)
@@ -410,6 +410,37 @@ Main Board power-on w/TP900:
 08 10 BF 22 04 00 00 (~365 ms later)
 0E 10 BF 25 02 02 32 63 50 68 20 07 01 (~5 ms later)
 ... (normal traffic) ...
+
+Main Board power-on without TP900:
+05 0A BF 04
+05 0C BF 04 (~3 ms later)
+05 10 BF 04 (~3 ms later)
+05 11 BF 04 (~3 ms later)
+... (channel increments by one) ...
+05 3E BF 04 (~3 ms later)
+05 3F BF 04 (~3 ms later)
+06 FF AF 2B 00 (~8 ms later)
+16 FF AF 12 02 00 04 05 06 11 1B 00 00 00 00 00 00 04 05 11 06 (~54 ms later)
+16 FF AF 14 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 (~15 ms later)
+16 FF AF 12 01 04 05 06 01 91 02 00 00 00 00 00 00 00 00 00 00 (~218 ms later)
+16 FF AF 14 01 04 05 11 28 00 00 00 00 00 00 00 00 00 00 00 00 (~15 ms later)
+05 FE BF 00 (~715 ms later)
+1C FF AF 13 01 04 00 00 00 00 00 64 4D 00 02 00 00 00 00 00 00 00 00 00 62 00 00 (~103 ms later, first Status Update)
+... (New Client Clear to Send @ 10 Hz and Status Updates @ 3 Hz continue) ...
+1C FF AF 13 01 00 00 00 00 00 00 64 4D 00 02 00 00 00 00 00 00 00 00 00 62 00 00 (~2.4 s later, argument byte 0 changed)
+... (New Client Clear to Send @ 10 Hz and Status Updates @ 3 Hz continue) ...
+1C FF AF 13 01 04 00 00 00 00 00 D2 5F 00 02 00 00 00 00 00 00 00 00 00 62 00 00 (~600 ms later, argument bytes 0, 6, and 7 changed)
+... (New Client Clear to Send @ 10 Hz and Status Updates @ 3 Hz continue) ...
+1C FF AF 13 01 00 00 00 00 00 00 D2 5F 00 02 00 00 00 00 00 00 00 00 00 62 00 00 (~2.4 s later, argument byte 0 changed)
+... (New Client Clear to Send @ 10 Hz and Status Updates @ 3 Hz continue) ...
+1C FF AF 13 01 42 00 00 00 00 00 06 00 00 02 00 00 00 00 00 00 00 00 00 62 00 00 (~900 ms later, argument bytes 0 and 6 changed)
+... (New Client Clear to Send @ 10 Hz and Status Updates @ 3 Hz continue) ...
+1C FF AF 13 01 00 00 00 00 00 00 06 00 00 02 00 00 00 00 00 00 00 00 00 62 00 00 (~2.4 s later, argument byte 0 changed)
+... (New Client Clear to Send @ 10 Hz and Status Updates @ 3 Hz continue) ...
+1C FF AF 13 01 05 00 00 00 00 00 01 00 00 02 00 00 00 00 00 00 00 00 00 62 00 00 (~900 ms later, argument bytes 0 and changed)
+... (New Client Clear to Send @ 10 Hz and Status Updates @ 3 Hz continue) ...
+1C FF AF 13 00 01 FF 0F 00 00 13 01 00 00 06 00 00 00 00 00 00 00 00 00 62 00 00 (~2.7 s later, many argument bytes changed)
+... (New Client Clear to Send @ 1 Hz and Status Updates @ 3 Hz continue) ... (New Client Clear to Send changes from 10 Hz to 1 Hz)
 
 When TP900 plugged in after Main Board already on: (normal traffic interleaved, but now shown)
 05 FE BF 00 (Main Board: "any new clients?")
