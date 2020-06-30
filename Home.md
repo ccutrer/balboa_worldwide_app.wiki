@@ -204,7 +204,7 @@ Arguments:
 | 0x80 | GFCI Test | 0x00, 0x00 |
 
 ### Filter Cycles Message
-The Main Board sends a Filter Cycles Message when a client sends the appropriate [Settings Request](#settings-request). The client sends ta Filter Cycles Message to save/write filter cycle settings to the Main Board, which does not send a response.
+The Main Board sends a Filter Cycles Message when a client sends the appropriate [Settings Request](#settings-request). The client sends a Filter Cycles Message to save/write filter cycle settings to the Main Board, which does not send a response.
 
 Type Code: 0x23
 
