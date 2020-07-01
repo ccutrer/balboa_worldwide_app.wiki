@@ -27,7 +27,7 @@ The internal serial bus is [RS-485](https://en.wikipedia.org/wiki/RS-485) at 115
 | 2 | Channel | 0xFE=Channel Assignment, 0xFF=Multicast, others (0x0A, 0x0C, 0x10-0x3F)=Unicast (one per Client) |
 | 3 | ?? | 0xAF when Byte 2 is 0xFF, otherwise 0xBF |
 | 4 | Type Code | [(see below)](#message-types) |
-| 5 to N - 2 | Arguments | Optional, fixed for each message type |
+| 5 to N - 2 | Arguments | Optional, usually the same for each message type |
 | N - 1 | Checksum | CRC-8 of bytes 1 through N-2, polynomial=0x07, initial=0x02, final XOR=0x02 |
 | N | Delimiter | 0x7E |
 
