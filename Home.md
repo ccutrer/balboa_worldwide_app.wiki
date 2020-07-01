@@ -1,5 +1,6 @@
 # Related Repositories
 * C++: https://github.com/MHotchin/BalboaSpaComms
+* C++/ESP8266: https://github.com/cribskip/esp8266_spa
 * NodeJS: https://github.com/rsrawley/spaControl
 * NodeRed/HomeKit: https://github.com/ntableman/Balboa-Spa-HomeKit
 * Python: https://github.com/garbled1/pybalboa
