@@ -37,15 +37,16 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x00 | ?Settings 0x10 Response? | Main Board | 26 | All 0x00 |
 | 0x00 | New Client Clear to Send | Main Board @ 1 Hz | 5 | |
 | 0x01 | Channel Assignment Request | Client | 8 | ?? |
-| 0x02 | ?Channel Assignment Response? | ?Main Board? | 8 | Channel, ?0xF1, 0x73? |
-| 0x03 | ?Channel Assignment Acknowledge? | ?Client? | 5 | |
+| 0x02 | Channel Assignment Response | Main Board | 8 | Channel, ?? |
+| 0x03 | ?Channel Assignment Acknowledgement? | Client | 5 | |
 | 0x04 | ?? | Main Board | 5 | |
 | 0x05 | ?? | Main Board | 8 | ?? |
 | 0x06 | Clear to Send | Main Board @ 60 Hz | 5 | |
 | 0x07 | Nothing to Send | Client | 5 | |
 | 0x11 | Toggle Item Request | Client | 7 | Item Code, 0x00 [(see below)](#toggle-item-request) |
-| 0x12 | ?Initial Clear to Send? | ?Main Board? | 22 |
+| 0x12 | ?? | Main Board | 22 | ?? |
 | 0x13 | Status Update | Main Board @ 3.3 Hz | 27, 28, or 32 | [(see below)](#status-update) |
+| 0x14 | ?? | Main Board | 22 | ?? |
 | 0x20 | Set Temperature Request | Client | 6 | Temperature (scaled by Temperature Scale) |
 | 0x21 | Set Clock Request | Client | 7 | Hours, Minutes |
 | 0x22 | Settings Request | Client | 8 | Settings Code [(see below)](#settings-request) |
@@ -56,7 +57,7 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x27 | Set Preferences Request | Client | 7 | Preference Code, Preference Value [(see below)](#set-preferences-request) |
 | 0x28 | Fault Log Response | Main Board | 15 | [(see below)](#fault-log-response) |
 | 0x29 | ?Settings 0x10 Response? | Main Board | 9 | TODO |
-| 0x2B | GFCI Test Response | Main Board | 6 | Result (0=FAIL, 1=PASS) |
+| 0x2B | GFCI Test Response | Main Board | 6 | Result (0=N/A, 1=PASS) |
 | 0x2E | Configuration Response | Main Board | 11 | [(see below)](#configuration-response) |
 | 0x92 | Set WiFi Settings Request | App | 106 | TODO |
 | 0x94 | ?? | ?? | 29 | TODO |
