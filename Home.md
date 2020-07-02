@@ -40,7 +40,7 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x01 | Channel Assignment Request | Client | 8 | ?? |
 | 0x02 | Channel Assignment Response | Main Board | 8 | Channel, ?? |
 | 0x03 | ?Channel Assignment Acknowledgement? | Client | 5 | |
-| 0x04 | ?? | Main Board | 5 | |
+| 0x04 | ?Clear Channel Assignment? | Main Board | 5 | |
 | 0x05 | ?? | Main Board | 8 | ?? |
 | 0x06 | Clear to Send | Main Board @ 60 Hz | 5 | |
 | 0x07 | Nothing to Send | Client | 5 | |
