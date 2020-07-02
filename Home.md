@@ -79,12 +79,14 @@ Type Code: 0x01
 
 Length: 8
 
+Arguments:
 | Byte | Values/Description |
 | --- | --- |
 | 0 | 0x02=?? (fixed?) |
 | 1 | 0xF1=??, 0xF2=?? |
 | 2 | 0x47=??, 0x73=?? |
 
+Examples:
 ```
 08 FE BF 01 02 F2 47 (TP900 connected before power-on)
 08 FE BF 01 02 F1 73 (TP900 connected after power-on)
@@ -97,12 +99,14 @@ Type Code: 0x02
 
 Length: 8
 
+Arguments:
 | Byte | Values/Description |
 | --- | --- |
 | 0 | Channel |
 | 1 | 0xF1=??, 0xF2=?? |
 | 2 | 0x47=??,0x93=?? |
 
+Examples:
 ```
 08 FE BF 10 F2 47 (Request arguments are 0x02, 0xF2, 0x47)
 08 FE BF 11 F1 93 (Request arguments are 0x02, 0xF1, 0x73)
