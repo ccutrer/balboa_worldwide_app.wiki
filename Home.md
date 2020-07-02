@@ -36,7 +36,7 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | Type Code | Name | Sender | Length | Arguments |
 | --- | --- | --- | --- | --- |
 | 0x00 | ?Settings 0x10 Response? | Main Board | 26 | All 0x00 |
-| 0x00 | New Client Clear to Send | Main Board @ 1 Hz | 5 | |
+| 0x00 | New Client Clear to Send | Main Board @ 10 Hz or 1 Hz | 5 | |
 | 0x01 | Channel Assignment Request | Client | 8 | ?? |
 | 0x02 | Channel Assignment Response | Main Board | 8 | Channel, ?? |
 | 0x03 | ?Channel Assignment Acknowledgement? | Client | 5 | |
@@ -65,8 +65,51 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0xE0 | Toggle Sensor A/B Temperatures | Client | 6 | 0x03 |
 | 0xE1 | ?Error? | Main Board @ ?Hz | 12 | ?? |
 
+### New Client Clear to Send
+A New Client Clear to Send message is sent by the Main Board at 10 Hz during start up and 1 Hz otherwise.  This message is for flow control (prevents collisions on the RS-485 bus), as it indicates it is safe for a client to send a Channel Assignment Request.  It is unclear how multiple clients avoid collisions.
+
+Type Code: 0x00
+
+Length: 5
+
+### Channel Assignment Request
+A Channel Assignment Request is sent by a (new) client that has not been assigned a channel, immediately after a New Client Clear to Send message is received.
+
+Type Code: 0x01
+
+Length: 8
+
+| Byte | Values/Description |
+| --- | --- |
+| 0 | 0x02=?? (fixed?) |
+| 1 | 0xF1=??, 0xF2=?? |
+| 2 | 0x47=??, 0x73=?? |
+
+```
+08 FE BF 01 02 F2 47 (TP900 connected before power-on)
+08 FE BF 01 02 F1 73 (TP900 connected after power-on)
+```
+
+### Channel Assignment Response
+A Channel Assignment Response is sent by the Main Board after a Channel Assignment Request.  Depending on the arguments of the request, the response may include a new channel, or re-use an existing channel, though the details of this are unclear.
+
+Type Code: 0x02
+
+Length: 8
+
+| Byte | Values/Description |
+| --- | --- |
+| 0 | Channel |
+| 1 | 0xF1=??, 0xF2=?? |
+| 2 | 0x47=??,0x93=?? |
+
+```
+08 FE BF 10 F2 47 (Request arguments are 0x02, 0xF2, 0x47)
+08 FE BF 11 F1 93 (Request arguments are 0x02, 0xF1, 0x73)
+```
+
 ### Clear to Send
-A Clear to Send message is sent by the Main Board at 60 Hz, unless it is sending another message.  This message is for flow control (prevents collisions on the RS-485 bus), as indicates it is safe for a client to send a message.  Therefore, a client should only send messages immediately after detecting a Clear to Send message.
+A Clear to Send message is sent by the Main Board at 60 Hz, unless it is sending another message.  This message is for flow control (prevents collisions on the RS-485 bus), as indicates it is safe for a client to send a message.  Therefore, a client should only send messages immediately after detecting a Clear to Send message with its assigned channel.
 
 Type Code: 0x06
 
@@ -428,7 +471,7 @@ Main Board power-on with TP900:
 1C FF AF 13 00 01 FF 10 0B 00 13 01 00 00 06 00 00 00 00 00 00 00 00 00 62 00 00 (~200 ms later, many argument bytes changed)
 ... (New Client CTS @ 1 Hz, CTS/Nothing to Send at 30 Hz, Status Updates at 3 Hz) ...
 1C FF AF 13 00 01 FF 10 0C 00 13 01 00 00 06 00 00 00 00 00 00 00 00 00 62 00 00 (~26 s later, argument byte 4 changes)29.058
-... (New Client CTS @ 10 Hz, CTS/Nothing to Send at 30 Hz, Status Updates at 3 Hz) ...
+... (New Client CTS @ 1 Hz, CTS/Nothing to Send at 30 Hz, Status Updates at 3 Hz) ...
 ... (I expect Priming Mode will timeout) ...
 
 Main Board power-on without TP900:
