@@ -40,8 +40,8 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x01 | Channel Assignment Request | Client | 8 | ?? |
 | 0x02 | Channel Assignment Response | Main Board | 8 | Channel, ?? |
 | 0x03 | ?Channel Assignment Acknowledgement? | Client | 5 | |
-| 0x04 | ?Clear Channel Assignment? | Main Board | 5 | |
-| 0x05 | ?? | Main Board | 8 | ?? |
+| 0x04 | ?Existing Client Request? | Main Board | 5 | |
+| 0x05 | ?Existing Client Response? | Client | 8 | ?? |
 | 0x06 | Clear to Send | Main Board @ 60 Hz | 5 | |
 | 0x07 | Nothing to Send | Client | 5 | |
 | 0x11 | Toggle Item Request | Client | 7 | Item Code, 0x00 [(see below)](#toggle-item-request) |
@@ -421,9 +421,10 @@ DIP Switches (1-10): 0100000000
 MESSAGES
 ========
 1C FF AF 13 00 00 49 09 25 00 00 00 00 01 00 01 00 00 00 00 00 00 00 00 49 00 00 (27-byte Status Message)
+08 10 BF 05 04 08 00 (Existing Client Response from TP900)
 14 10 BF 25 02 02 32 63 50 68 20 07 01 (Settings 0x04 Response)
 09 10 BF 29 15 00 00 0F (Settings 0x40 Response)
-0B 10 BF 2E 2A 00 01 50 00 00 (3 2-speed pumps, 1 light, no circ/blower)
+0B 10 BF 2E 2A 00 01 50 00 00 (Configuration Response: 3 2-speed pumps, 1 light, no circ/blower)
 
 Seen @ 60Hz:
 05 10 BF 06 (Thought to be the Main Board's "your turn to send")
