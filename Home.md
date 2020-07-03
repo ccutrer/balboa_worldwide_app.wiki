@@ -53,11 +53,11 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x22 | Settings Request | Client | 8 | Settings Code [(see below)](#settings-request) |
 | 0x23 | Filter Cycles Message | Client (write)/Main Board (read) | 12 | [(see below)](#filter-cycles-message) |
 | 0x24 | Information Response | Main Board | 25 | [(see below)](#information-response) |
-| 0x25 | ?Settings 0x40 Response? | Main Board | 23 | TODO |
+| 0x25 | ?Settings 0x04 Response? | Main Board | 23 | TODO |
 | 0x26 | Preferences Response | Main Board | 23 | [(see below)](#preferences-response) |
 | 0x27 | Set Preferences Request | Client | 7 | Preference Code, Preference Value [(see below)](#set-preferences-request) |
 | 0x28 | Fault Log Response | Main Board | 15 | [(see below)](#fault-log-response) |
-| 0x29 | ?Settings 0x10 Response? | Main Board | 9 | TODO |
+| 0x29 | ?Settings 0x40 Response? | Main Board | 9 | TODO |
 | 0x2B | GFCI Test Response | Main Board | 6 | Result (0=N/A, 1=PASS) |
 | 0x2E | Configuration Response | Main Board | 11 | [(see below)](#configuration-response) |
 | 0x92 | Set WiFi Settings Request | App | 106 | TODO |
