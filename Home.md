@@ -423,7 +423,7 @@ MESSAGES
 1C FF AF 13 00 00 49 09 25 00 00 00 00 01 00 01 00 00 00 00 00 00 00 00 49 00 00 (27-byte Status Message)
 14 10 BF 25 02 02 32 63 50 68 20 07 01 (Settings 0x04 Response)
 09 10 BF 29 15 00 00 0F (Settings 0x40 Response)
-0B 10 BF 2E 2A 00 01 50 (3 2-speed pumps, 1 light, no circ/blower)
+0B 10 BF 2E 2A 00 01 50 00 00 (3 2-speed pumps, 1 light, no circ/blower)
 
 Seen @ 60Hz:
 05 10 BF 06 (Thought to be the Main Board's "your turn to send")
