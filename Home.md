@@ -24,9 +24,9 @@ The internal serial bus is [RS-485](https://en.wikipedia.org/wiki/RS-485) at 115
 | --- | --- | --- |
 | 0 | Delimiter | 0x7E |
 | 1 | Length | N - 2 (minimum of 5) |
-| 2 | Channel | [(see below)](#channels)0xFE=Channel Assignment, 0xFF=Multicast, others (0x0A, 0x0C, 0x10-0x3F)=Unicast (one per Client) |
+| 2 | Channel | (see [Channels](#channels)) |
 | 3 | ?? | 0xAF when Byte 2 is 0xFF, otherwise 0xBF |
-| 4 | Type Code | [(see below)](#message-types) |
+| 4 | Type Code | (see [Message Types](#message-types)) |
 | 5 to N - 2 | Arguments | Optional, usually the same for each message type |
 | N - 1 | Checksum | CRC-8 of bytes 1 through N-2, polynomial=0x07, initial=0x02, final XOR=0x02 |
 | N | Delimiter | 0x7E |
@@ -45,37 +45,37 @@ The protocol uses an addressing scheme to provide direct traffic between devices
 
 ## Message Types
 Clients are essentially devices on the RS-485 bus other than the Main Board, such as Top Side Panels, WiFi Modules, or the App.
-| Type Code | Name | Sender | Length | Arguments |
-| --- | --- | --- | --- | --- |
-| 0x00 | ?Settings 0x10 Response? | Main Board | 26 | All 0x00 |
-| 0x00 | New Client Clear to Send | Main Board @ 10 Hz or 1 Hz | 5 | |
-| 0x01 | Channel Assignment Request | Client | 8 | ?? |
-| 0x02 | Channel Assignment Response | Main Board | 8 | Channel, ?? |
-| 0x03 | ?Channel Assignment Acknowledgement? | Client | 5 | |
-| 0x04 | ?Existing Client Request? | Main Board | 5 | |
-| 0x05 | ?Existing Client Response? | Client | 8 | ?? |
-| 0x06 | Clear to Send | Main Board @ 60 Hz | 5 | |
-| 0x07 | Nothing to Send | Client | 5 | |
-| 0x11 | Toggle Item Request | Client | 7 | Item Code, 0x00 [(see below)](#toggle-item-request) |
-| 0x12 | ?? | Main Board | 22 | ?? |
-| 0x13 | Status Update | Main Board @ 3.3 Hz | 27, 28, or 32 | [(see below)](#status-update) |
-| 0x14 | ?? | Main Board | 22 | ?? |
-| 0x20 | Set Temperature Request | Client | 6 | Temperature (scaled by Temperature Scale) |
-| 0x21 | Set Clock Request | Client | 7 | Hours, Minutes |
-| 0x22 | Settings Request | Client | 8 | Settings Code [(see below)](#settings-request) |
-| 0x23 | Filter Cycles Message | Client (write)/Main Board (read) | 12 | [(see below)](#filter-cycles-message) |
-| 0x24 | Information Response | Main Board | 25 | [(see below)](#information-response) |
-| 0x25 | ?Settings 0x04 Response? | Main Board | 23 | TODO |
-| 0x26 | Preferences Response | Main Board | 23 | [(see below)](#preferences-response) |
-| 0x27 | Set Preferences Request | Client | 7 | Preference Code, Preference Value [(see below)](#set-preferences-request) |
-| 0x28 | Fault Log Response | Main Board | 15 | [(see below)](#fault-log-response) |
-| 0x29 | ?Settings 0x40 Response? | Main Board | 9 | TODO |
-| 0x2B | GFCI Test Response | Main Board | 6 | Result (0=N/A, 1=PASS) |
-| 0x2E | Configuration Response | Main Board | 11 | [(see below)](#configuration-response) |
-| 0x92 | Set WiFi Settings Request | App | 106 | TODO |
+| Type Code | Name | Sender | Length |
+| --- | --- | --- | --- |
+| 0x00 | ?Settings 0x10 Response? | Main Board | 26 |
+| 0x00 | New Client Clear to Send | Main Board @ 10 Hz or 1 Hz | 5 |
+| 0x01 | Channel Assignment Request | Client | 8 |
+| 0x02 | Channel Assignment Response | Main Board | 8 |
+| 0x03 | ?Channel Assignment Acknowledgement? | Client | 5 |
+| 0x04 | ?Existing Client Request? | Main Board | 5 |
+| 0x05 | ?Existing Client Response? | Client | 8 | 
+| 0x06 | Clear to Send | Main Board @ 60 Hz | 5 |
+| 0x07 | Nothing to Send | Client | 5 |
+| 0x11 | [Toggle Item Request](#toggle-item-request) | Client | 7 |
+| 0x12 | ?? | Main Board | 22 |
+| 0x13 | [Status Update](#status-update) | Main Board @ 3.3 Hz | 27, 28, or 32 |
+| 0x14 | ?? | Main Board | 22 |
+| 0x20 | [Set Temperature Request](#set-temperature-request) | Client | 6 |
+| 0x21 | [Set Clock Request](#set-clock-request) | Client | 7 |
+| 0x22 | [Settings Request](#settings-request) | Client | 8 |
+| 0x23 | [Filter Cycles Message](#filter-cycles-message) | Client (write)/Main Board (read) | 12 |
+| 0x24 | [Information Response](#information-response) | Main Board | 25 |
+| 0x25 | ?Settings 0x04 Response? | Main Board | 23 |
+| 0x26 | [Preferences Response](#preferences-response) | Main Board | 23 |
+| 0x27 | [Set Preferences Request](#set-preferences-request) | Client | 7 |
+| 0x28 | [Fault Log Response](#fault-log-response) | Main Board | 15 |
+| 0x29 | ?Settings 0x40 Response? | Main Board | 9 |
+| 0x2B | [GFCI Test Response](#gfci-test-response) | Main Board | 6 |
+| 0x2E | [Configuration Response](#configuration-response) | Main Board | 11 |
+| 0x92 | Set WiFi Settings Request | App | 106 |
 | 0x94 | ?? | ?? | 29 | TODO |
-| 0xE0 | Toggle Sensor A/B Temperatures | Client | 6 | 0x03 |
-| 0xE1 | ?Error? | Main Board @ ?Hz | 12 | ?? |
+| 0xE0 | [Toggle Sensor A/B Temperatures Request](#toggle-sensor-ab-temperatures-request | Client | 6 |
+| 0xE1 | ?Error? | Main Board @ ?Hz | 12 |
 
 ### New Client Clear to Send
 A New Client Clear to Send message is sent by the Main Board at 10 Hz during start up and 1 Hz otherwise.  This message is for flow control (prevents collisions on the RS-485 bus), as it indicates it is safe for a client to send a Channel Assignment Request.  It is unclear how multiple clients avoid collisions.
@@ -255,17 +255,17 @@ Type Code: 0x22
 Length: 8
 
 Arguments:
-| Settings Code | Name | Arguments |
-| --- | --- | --- |
-| 0x00 | Configuration | 0x00, 0x01 |
-| 0x01 | Filter Cycles | 0x00, 0x00 |
-| 0x02 | Information | 0x00, 0x00 |
-| 0x04 | ?? | 0x00, 0x00 |
-| 0x08 | Preferences | 0x00, 0x00 |
-| 0x10 | ?? | 0x00,0x00 |
-| 0x20 | Fault Log | Entry Number (0-23, 0xFF is last fault), 0x00 |
-| 0x40 | ?? | 0x00, 0x00 |
-| 0x80 | GFCI Test | 0x00, 0x00 |
+| Settings Code | Name | Subsequent Arguments | Response |
+| --- | --- | --- | --- |
+| 0x00 | Configuration | 0x00, 0x01 | [Configuration Response](#configuration-response) |
+| 0x01 | Filter Cycles | 0x00, 0x00 | [Filter Cycles Message](#filter-cycles-message) |
+| 0x02 | Information | 0x00, 0x00 | [Information Response](#information-response) |
+| 0x04 | ?? | 0x00, 0x00 | Settings 0x04 Response |
+| 0x08 | Preferences | 0x00, 0x00 | [Preferences Response](#preferences-response) |
+| 0x10 | ?? | 0x00,0x00 | (None) |
+| 0x20 | Fault Log | Entry Number (0-23, 0xFF is last fault), 0x00 | [Fault Log Response](#fault-log-response) |
+| 0x40 | ?? | 0x00, 0x00 | Settings 0x40 Response |
+| 0x80 | GFCI Test | 0x00, 0x00 | [GFCI Test Response](#gfci-test-response) |
 
 ### Filter Cycles Message
 The Main Board sends a Filter Cycles Message when a client sends the appropriate [Settings Request](#settings-request). The client sends a Filter Cycles Message to save/write filter cycle settings to the Main Board, which does not send a response.
@@ -385,6 +385,19 @@ Arguments:
 | 35 | Hot fault |
 | 36 | The GFCI test failed |
 | 37 | Standby Mode (Hold Mode) |
+
+### GFCI Test Response
+A GFCI Test Response is sent by the Main Board during initialization and after a client sends the appropriate [Settings Request](#settings-request).
+
+Type Code: 0x2B
+
+Length: 6
+
+Arguments:
+| Byte 0 | Description |
+| --- | --- |
+| 0x00 | N/A ? or FAIL? |
+| 0x01 | PASS |
 
 ### Configuration Response
 A Configuration Response is sent by the Main Board after a client sends the appropriate [Settings Request](#settings-request).
