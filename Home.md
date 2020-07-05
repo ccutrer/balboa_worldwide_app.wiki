@@ -32,13 +32,13 @@ The internal serial bus is [RS-485](https://en.wikipedia.org/wiki/RS-485) at 115
 | N | Delimiter | 0x7E |
 
 ### Channels
-The protocol uses an addressing scheme to provide direct traffic between devices.  Some messages use multicast (broadcast) channels, while others use unicast (point-to-point) channels.  Clients should only listen to multicast channels and their own channel, which is assigned my the Main Board.
+The protocol uses an addressing scheme to provide direct traffic between devices.  Some messages use multicast (broadcast) channels, while others use unicast (point-to-point) channels.  Clients should only listen to multicast channels and their own channel, which is assigned my the Main Board.  New channel assignments are incremented by one from the previous assignment, except when the assignment reaches 0x3F, the next assignment is 0x30.  In addition, the Main Board does not send [CTS](#clear-to-send) messages to channels 0x30-0x3F, so these channels are probably not meant to be used.  The only known way to "reset" channel assignment is to perform a power cycle.
 
 | Channel(s) | Type | Description |
 | --- | --- | --- |
 | 0x0A | Unicast | ?Assigned to the Wifi Module? |
 | 0x0C | Unicast | ?? |
-| 0x10-0x2F | Unicast | Assigned to clients, Main Board provides [CTS](#clear-to-send) |
+| 0x10-0x2F | Unicast | Assigned to clients, Main Board provides CTS  |
 | 0x30-0x3F | ?Unicast? | Assigned to clients, Main Board does not provide CTS |
 | 0xFE | Multicast | Used by Main Board and clients for channel assignment |
 | 0xFF | Multicast | Used by Main Board for broadcasting to all clients |
@@ -94,12 +94,13 @@ Length: 8
 Arguments:
 | Byte | Values/Description |
 | --- | --- |
-| 0 | 0x02=?? (fixed?) |
-| 1 | 0xF1=??, 0xF2=?? |
-| 2 | 0x47=??, 0x73=?? |
+| 0 | ?Device Type? 0x02=?Top Side Panel? |
+| 1 | ?? |
+| 2 | ?? |
 
 Examples:
 ```
+08 FE BF 01 02 76 57 (SpaTouch1 connected before power-on)
 08 FE BF 01 02 F2 47 (TP900 connected before power-on)
 08 FE BF 01 02 F1 73 (TP900 connected after power-on)
 ```
@@ -120,6 +121,7 @@ Arguments:
 
 Examples:
 ```
+08 FE BF 10 76 57 (Request arguments are 0x02, 0x76, 0x57)
 08 FE BF 10 F2 47 (Request arguments are 0x02, 0xF2, 0x47)
 08 FE BF 11 F1 93 (Request arguments are 0x02, 0xF1, 0x73)
 ```
@@ -545,4 +547,10 @@ Main Board power-on:
 16 FF AF 14 04 04 05 00 11 00 00 00 00 00 00 00 00 00 00 00 00
 16 FF AF 12 01 04 05 1B 01 91 02 00 00 00 00 00 00 00 00 00 00
 16 FF AF 14 01 04 05 11 28 00 00 00 00 00 00 00 00 00 00 00 00
+05 FE BF 00
+08 FE BF 01 02 76 57
+08 FE BF 02 10 76 57
+05 10 BF 03
+05 10 BF 06
+05 10 BF 07
 ```
