@@ -24,12 +24,24 @@ The internal serial bus is [RS-485](https://en.wikipedia.org/wiki/RS-485) at 115
 | --- | --- | --- |
 | 0 | Delimiter | 0x7E |
 | 1 | Length | N - 2 (minimum of 5) |
-| 2 | Channel | 0xFE=Channel Assignment, 0xFF=Multicast, others (0x0A, 0x0C, 0x10-0x3F)=Unicast (one per Client) |
+| 2 | Channel | [(see below)](#channels)0xFE=Channel Assignment, 0xFF=Multicast, others (0x0A, 0x0C, 0x10-0x3F)=Unicast (one per Client) |
 | 3 | ?? | 0xAF when Byte 2 is 0xFF, otherwise 0xBF |
 | 4 | Type Code | [(see below)](#message-types) |
 | 5 to N - 2 | Arguments | Optional, usually the same for each message type |
 | N - 1 | Checksum | CRC-8 of bytes 1 through N-2, polynomial=0x07, initial=0x02, final XOR=0x02 |
 | N | Delimiter | 0x7E |
+
+### Channels
+The protocol uses an addressing scheme to provide direct traffic between devices.  Some messages use multicast (broadcast) channels, while others use unicast (point-to-point) channels.  Clients should only listen to multicast channels and their own channel, which is assigned my the Main Board.
+
+| Channel(s) | Type | Description |
+| --- | --- | --- |
+| 0x0A | Unicast | ?Assigned to the Wifi Module? |
+| 0x0C | Unicast | ?? |
+| 0x10-0x2F | Unicast | Assigned to clients, Main Board provides [CTS](#clear-to-send) |
+| 0x30-0x3F | ?Unicast? | Assigned to clients, Main Board does not provide CTS |
+| 0xFE | Multicast | Used by Main Board and clients for channel assignment |
+| 0xFF | Multicast | Used by Main Board for broadcasting to all clients |
 
 ## Message Types
 Clients are essentially devices on the RS-485 bus other than the Main Board, such as Top Side Panels, WiFi Modules, or the App.
