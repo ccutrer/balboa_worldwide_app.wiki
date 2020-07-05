@@ -519,3 +519,18 @@ When TP900 plugged in after Main Board already on: (normal traffic interleaved, 
 05 11 BF 07          (~1 ms later, and ~1ms after every Clear To Send on channel 11)
 ```
 ***
+```
+HARDWARE
+========
+Main Board: MBP501UX
+Top Side Panel: SpaTouch1
+
+MESSAGES
+========
+Main Board power-on:
+06 FF AF 2B 01
+16 FF AF 12 04 00 04 05 11 1B 3D 00 00 00 00 00 00 04 05 00 11
+16 FF AF 14 04 04 05 00 11 00 00 00 00 00 00 00 00 00 00 00 00
+16 FF AF 12 01 04 05 1B 01 91 02 00 00 00 00 00 00 00 00 00 00
+16 FF AF 14 01 04 05 11 28 00 00 00 00 00 00 00 00 00 00 00 00
+```
