@@ -301,7 +301,7 @@ Arguments:
 | 13-16 | Configuration Signature | Checksum of the system configuration file |
 | 17 | ?Heater Voltage? | ?0x01=240? |
 | 18 | ?Heater Type? | ?0x0A=Standard? |
-| 19-20 |
+| 19-20 | DIP Swtich Settings | ?MSB-first, shifted left by one bit? |
 
 ### Preferences Response
 A Preferences Response is sent by the Main Board after a client sends the appropriate [Settings Request](#settings-request) (using the same Channel as the request) or when a client sends a [Set Preferences Request](#set-preferences-request) (using the broadcast Channel).
@@ -430,7 +430,7 @@ Configuration Signature: 57072108
 Heater Voltage: 240
 Heater Type: Standard
 DIP Switches (1-10): 0100000000
-25 10 BF 24 64 D2 06 00 43 53 54 42 50 33 55 4C 02 57 07 21 080 01 0A 02 00
+25 10 BF 24 64 D2 06 00 43 53 54 42 50 33 55 4C 02 57 07 21 08 01 0A 02 00
 
 MESSAGES
 ========
@@ -538,6 +538,14 @@ HARDWARE
 ========
 Main Board: MBP501UX
 Top Side Panel: SpaTouch1
+
+INFORMATION
+===========
+SSID: M100_201 V44.0
+System Model: MBP501UX
+Current Setup: 3
+Configuration Signature: A82F6383
+25 10 BF 24 64 C9 2C 00 4D 42 50 35 30 31 55 58 03 A8 2F 63 83 01 06 05 00
 
 MESSAGES
 ========
