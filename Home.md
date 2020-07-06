@@ -301,8 +301,14 @@ Arguments:
 | 12 | Current Configuration Setup Number | Refer to controller Tech Sheets |
 | 13-16 | Configuration Signature | Checksum of the system configuration file |
 | 17 | ?Heater Voltage? | ?0x01=240? |
-| 18 | ?Heater Type? | ?0x0A=Standard? |
-| 19-20 | DIP Swtich Settings | ?MSB-first, shifted left by one bit? |
+| 18 | ?Heater Type? | ?0x06,0x0A=Standard? |
+| 19-20 | DIP Switch Settings | LSB-first (bit 0 of Byte 19 is position 1) |
+
+Examples:
+```
+25 10 BF 24 64 D2 06 00 43 53 54 42 50 33 55 4C 02 57 07 21 08 01 0A 02 00 (M100_210 V6,  CSTBP3UL, 2, 57072108, 240V, Standard, 0100000000)
+25 10 BF 24 64 C9 2C 00 4D 42 50 35 30 31 55 58 03 A8 2F 63 83 01 06 05 00 (M100_201 V44, MBP501UX, 3, A82F6383, 240V, Standard, 101000)
+```
 
 ### Preferences Response
 A Preferences Response is sent by the Main Board after a client sends the appropriate [Settings Request](#settings-request) (using the same Channel as the request) or when a client sends a [Set Preferences Request](#set-preferences-request) (using the broadcast Channel).
@@ -555,10 +561,16 @@ Top Side Panel: SpaTouch1
 
 INFORMATION
 ===========
-SSID: M100_201 V44.0
+Panel Version BWG 3.55
+Image File: 14
+Panel Type ST1i
+SSID: M100_201 V44
 System Model: MBP501UX
-Current Setup: 3
 Configuration Signature: A82F6383
+Current Setup: 3
+DIP Switch Settings 101000
+Heater Voltage: 240V
+Heater Type: Standard
 25 10 BF 24 64 C9 2C 00 4D 42 50 35 30 31 55 58 03 A8 2F 63 83 01 06 05 00
 
 MESSAGES
