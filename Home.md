@@ -65,7 +65,7 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x22 | [Settings Request](#settings-request) | Client | 8 |
 | 0x23 | [Filter Cycles Message](#filter-cycles-message) | Client (write)/Main Board (read) | 12 |
 | 0x24 | [Information Response](#information-response) | Main Board | 25 |
-| 0x25 | ?Settings 0x04 Response? | Main Board | 23 |
+| 0x25 | ?Settings 0x04 Response? | Main Board | 14 |
 | 0x26 | [Preferences Response](#preferences-response) | Main Board | 23 |
 | 0x27 | [Set Preferences Request](#set-preferences-request) | Client | 7 |
 | 0x28 | [Fault Log Response](#fault-log-response) | Main Board | 15 |
@@ -456,7 +456,7 @@ MESSAGES
 ========
 1C FF AF 13 00 00 49 09 25 00 00 00 00 01 00 01 00 00 00 00 00 00 00 00 49 00 00 (27-byte Status Message)
 08 10 BF 05 04 08 00 (Existing Client Response from TP900)
-14 10 BF 25 02 02 32 63 50 68 20 07 01 (Settings 0x04 Response)
+0E 10 BF 25 02 02 32 63 50 68 20 07 01 (Settings 0x04 Response)
 09 10 BF 29 15 00 00 0F (Settings 0x40 Response)
 0B 10 BF 2E 2A 00 01 50 00 00 (Configuration Response: 3 2-speed pumps, 1 light, no circ/blower)
 
@@ -556,8 +556,9 @@ When TP900 plugged in after Main Board already on: (normal traffic interleaved, 
 ```
 HARDWARE
 ========
-Main Board: MBP501UX
-Top Side Panel: SpaTouch1
+Spa Pack: MBP501UX (56931-03)
+Top Side Panel: SpaTouch1 (50586-03)
+Connection: Raspberry Pi with BOB-10124 RS-485 Transceiver Breakout
 
 INFORMATION
 ===========
@@ -575,6 +576,8 @@ Heater Type: Standard
 
 MESSAGES
 ========
+0E 10 BF 25 09 03 32 63 50 68 49 03 41 02
+
 Main Board power-on:
 06 FF AF 2B 01
 16 FF AF 12 04 00 04 05 11 1B 3D 00 00 00 00 00 00 04 05 00 11
