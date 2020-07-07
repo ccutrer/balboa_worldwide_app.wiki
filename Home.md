@@ -48,14 +48,14 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | Type Code | Name | Sender | Length |
 | --- | --- | --- | --- |
 | 0x00 | ?Settings 0x10 Response? | Main Board | 26 |
-| 0x00 | New Client Clear to Send | Main Board @ 10 Hz or 1 Hz | 5 |
-| 0x01 | Channel Assignment Request | Client | 8 |
-| 0x02 | Channel Assignment Response | Main Board | 8 |
+| 0x00 | [New Client Clear to Send](#new-client-clear-to-send) | Main Board @ 10 Hz or 1 Hz | 5 |
+| 0x01 | [Channel Assignment Request](#channel-assignment-request) | Client | 8 |
+| 0x02 | [Channel Assignment Response](#channel-assignment-response) | Main Board | 8 |
 | 0x03 | ?Channel Assignment Acknowledgement? | Client | 5 |
 | 0x04 | ?Existing Client Request? | Main Board | 5 |
 | 0x05 | ?Existing Client Response? | Client | 8 | 
-| 0x06 | Clear to Send | Main Board @ 60 Hz | 5 |
-| 0x07 | Nothing to Send | Client | 5 |
+| 0x06 | [Clear to Send](#clear-to-send) | Main Board @ 60 Hz | 5 |
+| 0x07 | ?Nothing to Send? | Client | 5 |
 | 0x11 | [Toggle Item Request](#toggle-item-request) | Client | 7 |
 | 0x12 | ?? | Main Board | 22 |
 | 0x13 | [Status Update](#status-update) | Main Board @ 3.3 Hz | 27, 28, or 32 |
@@ -74,8 +74,9 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x2E | [Configuration Response](#configuration-response) | Main Board | 11 |
 | 0x92 | Set WiFi Settings Request | App | 106 |
 | 0x94 | ?? | ?? | 29 | TODO |
-| 0xE0 | [Toggle Sensor A/B Temperatures Request](#toggle-sensor-ab-temperatures-request | Client | 6 |
-| 0xE1 | ?Error? | Main Board @ ?Hz | 12 |
+| 0xE0 | [Toggle Sensor A/B Temperatures Request](#toggle-sensor-ab-temperatures-request) | Client | 6 |
+| 0xE1 | ?Error? | ?? | 12 |
+| 0xF0 | ?Error? | ?? | 11 |
 
 ### New Client Clear to Send
 A New Client Clear to Send message is sent by the Main Board at 10 Hz during start up and 1 Hz otherwise.  This message is for flow control (prevents collisions on the RS-485 bus), as it indicates it is safe for a client to send a Channel Assignment Request.  It is unclear how multiple clients avoid collisions.
@@ -116,8 +117,8 @@ Arguments:
 | Byte | Values/Description |
 | --- | --- |
 | 0 | Channel |
-| 1 | 0xF1=??, 0xF2=?? |
-| 2 | 0x47=??,0x93=?? |
+| 1 | ?? |
+| 2 | ?? |
 
 Examples:
 ```
