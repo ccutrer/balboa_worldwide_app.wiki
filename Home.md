@@ -450,6 +450,7 @@ Configuration Signature: 57072108
 Heater Voltage: 240
 Heater Type: Standard
 DIP Switches (1-10): 0100000000
+Panel Version: BWG 4.8
 25 10 BF 24 64 D2 06 00 43 53 54 42 50 33 55 4C 02 57 07 21 08 01 0A 02 00
 
 MESSAGES
@@ -562,7 +563,7 @@ Connection: Raspberry Pi with BOB-10124 RS-485 Transceiver Breakout
 
 INFORMATION
 ===========
-Panel Version BWG 3.55
+Panel Version: BWG 3.55
 Image File: 14
 Panel Type ST1i
 SSID: M100_201 V44
