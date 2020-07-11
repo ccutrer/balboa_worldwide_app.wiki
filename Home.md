@@ -61,7 +61,7 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x13 | [Status Update](#status-update) | Main Board @ 3.3 Hz | 27, 28, or 32 |
 | 0x14 | ?? | Main Board | 22 |
 | 0x20 | [Set Temperature Request](#set-temperature-request) | Client | 6 |
-| 0x21 | [Set Clock Request](#set-clock-request) | Client | 7 |
+| 0x21 | [Set Time Request](#set-time-request) | Client | 7 |
 | 0x22 | [Settings Request](#settings-request) | Client | 8 |
 | 0x23 | [Filter Cycles Message](#filter-cycles-message) | Client (write)/Main Board (read) | 12 |
 | 0x24 | [Information Response](#information-response) | Main Board | 25 |
@@ -179,8 +179,8 @@ Arguments:
 |  0 | Flags Byte 0 | 0x00=None, 0x01=Initializing, 0x05=Hold Mode, ?0x14=A/B Temps ON?, 0x17=?? |
 |  1 | ?Initialization Mode? | 0x00=Idle, 0x01=Priming Mode, 0x04=?Stage 1?, 0x05=?Stage 3?, 0x42=?Stage 2? |
 |  2 | Current Temperature | Temperature (scaled by Temperature Scale), 0xFF if unknown |
-|  3 | Clock: Hour | 0-23 |
-|  4 | Clock: Minute | 0-59 |
+|  3 | Time: Hour | 0-23 |
+|  4 | Time: Minute | 0-59 |
 |  5 | Heating Mode | 0=Ready, 1=Rest, 3=Ready-in-Rest |
 |  6 | ?? | 0 |
 |  7 | Sensor A Temperature / Hold Timer | Minutes if Hold Mode else Temperature (scaled by Temperature Scale) if A/B Temps else 0x00 |
@@ -247,6 +247,28 @@ Arguments:
 | 0-1 | Light 1 Status | 0=OFF, 3=ON |
 | 2-3 | Light 2 Status | 0=OFF, 3=ON |
 | 4-8 | ?? | 0 |
+
+### Set Temperature Request
+A Set Temperature Request is sent by the client.  There is no response from the Main Board.
+
+Type Code: 0x20
+
+Length: 6
+
+Arguments: Temperature (scaled by Temperature Scale)
+
+### Set Time Request
+A Set Time Request is sent by the client.  There is no response from the Main Board.
+
+Type Code: 0x21
+
+Length: 7
+
+Arguments:
+| Byte | Name | Values |
+| --- | --- | --- |
+| 0 | Hour | 0-23 |
+| 1 | Minute | 0-59 |
 
 ### Settings Request
 A Settings Request is sent by a client and the Main Board responds with the corresponding message.
