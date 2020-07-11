@@ -25,7 +25,7 @@ The internal serial bus is [RS-485](https://en.wikipedia.org/wiki/RS-485) at 115
 | 0 | Delimiter | 0x7E |
 | 1 | Length | N - 2 (minimum of 5) |
 | 2 | Channel | (see [Channels](#channels)) |
-| 3 | ?? | 0xAF when Byte 2 is 0xFF, otherwise 0xBF |
+| 3 | ?? | 0xAF when Byte 2 is 0xFF; 0xBF otherwise |
 | 4 | Type Code | (see [Message Types](#message-types)) |
 | 5 to N - 2 | Arguments | Optional, usually the same for each message type |
 | N - 1 | Checksum | CRC-8 of bytes 1 through N-2, polynomial=0x07, initial=0x02, final XOR=0x02 |
@@ -44,18 +44,18 @@ The protocol uses an addressing scheme to provide direct traffic between devices
 | 0xFF | Multicast | Used by Main Board for broadcasting to all clients |
 
 ## Message Types
-Clients are essentially devices on the RS-485 bus other than the Main Board, such as Top Side Panels, WiFi Modules, or the App.
+Clients are essentially devices on the RS-485 bus other than the Main Board, such as Top Side Panels.
 | Type Code | Name | Sender | Length |
 | --- | --- | --- | --- |
 | 0x00 | ?Settings 0x10 Response? | Main Board | 26 |
 | 0x00 | [New Client Clear to Send](#new-client-clear-to-send) | Main Board @ 10 Hz or 1 Hz | 5 |
 | 0x01 | [Channel Assignment Request](#channel-assignment-request) | Client | 8 |
 | 0x02 | [Channel Assignment Response](#channel-assignment-response) | Main Board | 8 |
-| 0x03 | ?Channel Assignment Acknowledgement? | Client | 5 |
-| 0x04 | ?Existing Client Request? | Main Board | 5 |
-| 0x05 | ?Existing Client Response? | Client | 8 | 
+| 0x03 | [Channel Assignment Acknowledgement](#channel-assignment-acknowledgement) | Client | 5 |
+| 0x04 | [Existing Client Request](#existing-client-request) | Main Board | 5 |
+| 0x05 | [Existing Client Response](#existing-client-response) | Client | 8 | 
 | 0x06 | [Clear to Send](#clear-to-send) | Main Board @ 60 Hz | 5 |
-| 0x07 | ?Nothing to Send? | Client | 5 |
+| 0x07 | [Nothing to Send](#nothing-to-send) | Client | 5 |
 | 0x11 | [Toggle Item Request](#toggle-item-request) | Client | 7 |
 | 0x12 | ?? | Main Board | 22 |
 | 0x13 | [Status Update](#status-update) | Main Board @ 3.3 Hz | 27, 28, or 32 |
@@ -107,7 +107,7 @@ Examples:
 ```
 
 ### Channel Assignment Response
-A Channel Assignment Response is sent by the Main Board after a Channel Assignment Request.  Depending on the arguments of the request, the response may include a new channel, or re-use an existing channel, though the details of this are unclear.
+A Channel Assignment Response is sent by the Main Board after receiving a Channel Assignment Request.  Depending on the arguments of the request, the response may include a new channel, or re-use an existing channel, though the details of this are unclear.
 
 Type Code: 0x02
 
@@ -127,10 +127,46 @@ Examples:
 08 FE BF 11 F1 93 (Request arguments are 0x02, 0xF1, 0x73)
 ```
 
+### Channel Assignment Acknowledgement
+A Channel Assignment Acknowledgement is sent by a client immediately after receiving a Channel Assignment Response.  When the Main Board receives this message, it begins sending CTS messages on the assigned channel.
+
+Type Code: 0x03
+
+Length: 5
+
+### Existing Client Request
+An Existing Client Request is sent by the Main Board to determine if a client exists on the specified channel.
+
+Type Code: 0x04
+
+Length: 5
+
+### Existing Client Response
+An Existing Client Response is sent by a client after receiving an Existing Client Request.
+
+Type Code: 0x05
+
+Length: 8
+
+Arguments:
+
+| Byte | Name | Values |
+| --- | --- | --- |
+| 0 | ?? | 0x04=?? |
+| 1 | ?? | 0x08=?? |
+| 2 | ?? | 0x00=?? |
+
 ### Clear to Send
 A Clear to Send message is sent by the Main Board at 60 Hz, unless it is sending another message.  This message is for flow control (prevents collisions on the RS-485 bus), as indicates it is safe for a client to send a message.  Therefore, a client should only send messages immediately after detecting a Clear to Send message with its assigned channel.
 
 Type Code: 0x06
+
+Length: 5
+
+### Nothing to Send
+A Nothing to Send message is sent by a client immediately after a Clear to Send message if the client has no messages to send.
+
+Type Code: 0x07
 
 Length: 5
 
@@ -176,7 +212,7 @@ Length:
 Arguments:
 | Byte | Name | Description/Values |
 | --- | --- | --- |
-|  0 | Flags Byte 0 | 0x00=None, 0x01=Initializing, 0x05=Hold Mode, ?0x14=A/B Temps ON?, 0x17=?? |
+|  0 | ?Spa State? | 0x00=Running, 0x01=Initializing, 0x05=Hold Mode, ?0x14=A/B Temps ON?, 0x17=?? |
 |  1 | ?Initialization Mode? | 0x00=Idle, 0x01=Priming Mode, 0x04=?Stage 1?, 0x05=?Stage 3?, 0x42=?Stage 2? |
 |  2 | Current Temperature | Temperature (scaled by Temperature Scale), 0xFF if unknown |
 |  3 | Time: Hour | 0-23 |
@@ -194,12 +230,12 @@ Arguments:
 | 15 | Mister | 0=OFF, 1=ON |
 | 16 | ?? | 0 |
 | 17 | ?? | 0 |
-| 18 | ?? | 0 |
-| 19 | ?Clean-up Cycle? | ?0x00=N/A, 0x04=OFF, 0x0C=ON? |
+| 18 | ?Ozone? | ?0x00=ON, 0x02=OFF? |
+| 19 | ?Cleanup Cycle? | ?0x00=N/A, 0x02=??, 0x04=OFF, 0x0C=ON? |
 | 20 | Set Temperature | Temperature (scaled by Temperature Scale) |
 | 21 | A/B Temps | 0=OFF, 1=ON |
 | 22-23 | ?? | 0 |
-| 24 | M8 Cycle Time | 0=OFF, 30, 60, 90, or 120 (in minutes) |
+| 24 | M8 Cycle Time | 0=OFF; 30, 60, 90, or 120 (in minutes) |
 | 25-26 | ?? | 0 |
 
 #### Flags Byte 9
@@ -348,7 +384,7 @@ Arguments:
 | 2 | ?? | 0 |
 | 3 | Temperature Scale | 0=1&deg;F, 1=0.5&deg;C |
 | 4 | Clock Mode | 0=12-hour, 1=24-hour |
-| 5 | Clean-up Cycle | 0=OFF, 1-8 (30 minute increments) |
+| 5 | Cleanup Cycle | 0=OFF, 1-8 (30 minute increments) |
 | 6 | Dolphin Address | 0=none, 1-7=address |
 | 7 | ?? | 0 |
 | 8 | M8 Artificial Intelligence | 0=OFF, 1=ON |
@@ -367,7 +403,7 @@ Arguments:
 | 0x00 | Reminders | 0=OFF, 1=ON |
 | 0x01 | Temperature Scale | 0=1&deg;F, 1=0.5&deg;C |
 | 0x02 | Clock Mode | 0=12-hour, 1=24-hour |
-| 0x03 | Clean-up Cycle | 0=OFF, 1-8 (30 minute increments) |
+| 0x03 | Cleanup Cycle | 0=OFF, 1-8 (30 minute increments) |
 | 0x04 | Dolphin Address | 0=none, 1-7=address |
 | 0x05 | ?? | ?? |
 | 0x06 | M8 Artificial Intelligence | 0=OFF, 1=ON |
@@ -614,4 +650,22 @@ Main Board power-on:
 05 10 BF 03
 05 10 BF 06
 05 10 BF 07
+
+Main Board after sending some invalid messages:
+0B FF AF F0 52 55 4E 4C D3 00 (Module: RUNL, Code 211)
+Top Side Panel while Main Board sending type_code=0xF0 on pressing back button:
+07 10 BF 11 01 00 (same as Toggle Item: Priming Mode)
+```
+***
+```
+INFORMATION
+===========
+SSID: M100_220 V20.0
+System Model: BP2000G1
+Current Setup: 4
+Configuration Signature: 51800C6B
+Heater Voltage: 240
+Heater Type: Standard
+DIP Switches (1-10): 0100000000
+0A BF 24 64 DC 14 00 42 50 32 30 30 30 47 31 04 51 80 0C 6B 01 0A 02 00
 ```
