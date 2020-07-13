@@ -220,7 +220,7 @@ Arguments:
 |  5 | Heating Mode | 0=Ready, 1=Rest, 3=Ready-in-Rest |
 |  6 | ?? | 0 |
 |  7 | Sensor A Temperature / Hold Timer | Minutes if Hold Mode else Temperature (scaled by Temperature Scale) if A/B Temps else 0x00 |
-|  8 | Sensor B Temperature | 0x00 if A/B Temps if OFF else Temperature (scaled by Temperature Scale) |
+|  8 | Sensor B Temperature | Temperature (scaled by Temperature Scale) if A/B Temps else 0x00 |
 |  9 | Flags Byte 9 | Temperature Scale, Clock Mode, Filter Mode [(see below)](#flags-byte-9) |
 | 10 | Flags Byte 10 | Heating, Temperature Range [(see below)](#flags-byte-10) |
 | 11 | Flags Byte 11 | Pumps 1-4 Status [(see below)](#flags-byte-11) |
