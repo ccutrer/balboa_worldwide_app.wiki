@@ -246,7 +246,7 @@ Arguments:
 | 3-4 | Filter Mode | 0=OFF, 1=Cycle 1, 2=Cycle 2, 3=Cycle 1 and 2 |
 | 5-8 | ?? | 0 |
 
-#### Flags Byte  10
+#### Flags Byte 10
 | Bits | Flag | Values |
 | --- | --- | --- |
 | 0-1 | ?? | 0 |
@@ -254,7 +254,7 @@ Arguments:
 | 4-5 | Heating State | ?0-2? |
 | 6-7 | ?? | 0 |
 
-#### Flags Byte  11
+#### Flags Byte 11
 | Bits | Flag | Values |
 | --- | --- | --- |
 | 0-1 | Pump 1 Status | 0=OFF, 1=Low, 2=High |
@@ -262,14 +262,14 @@ Arguments:
 | 4-5 | Pump 3 Status | 0=OFF, 1=Low, 2=High |
 | 6-7 | Pump 4 Status | 0=OFF, 1=Low, 2=High |
 
-#### Flags Byte  12
+#### Flags Byte 12
 | Bits | Flag | Values |
 | --- | --- | --- |
 | 0-1 | Pump 5 Status | 0=OFF, 1=Low, 2=High |
 | 2-3 | Pump 6 Status | 0=OFF, 1=Low, 2=High |
 | 4-8 | ?? | 0 |
 
-#### Flags Byte  13
+#### Flags Byte 13
 | Bits | Flag | Values |
 | --- | --- | --- |
 | 0 | ?? | 0 |
@@ -277,7 +277,7 @@ Arguments:
 | 2-3 | Blower Status | 0=OFF, 3=ON |
 | 4-7 | ?? | 0 |
 
-#### Flags Byte  14
+#### Flags Byte 14
 | Bits | Flag | Values |
 | --- | --- | --- |
 | 0-1 | Light 1 Status | 0=OFF, 3=ON |
