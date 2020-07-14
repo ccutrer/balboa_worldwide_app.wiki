@@ -8,7 +8,7 @@
 * TypeScript/HomeKit: https://github.com/vincedarley/homebridge-plugin-bwaspa
 
 # Serial Protocol
-This section of the wiki is a sounding board for decoding of the serial protocol, and the verified/agreed upon results posted to [protocol.md](https://github.com/ccutrer/balboa_worldwide_app/blob/master/doc/protocol.md).  Text between question marks indicate unknown,  uncertain, or unverified items. Please help determine the purpose of each message, and each byte in each message by posting byte streams and their context in the Examples section.
+This section of the wiki is a sounding board for decoding of the serial protocol, and the verified/agreed upon results posted to [protocol.md](https://github.com/ccutrer/balboa_worldwide_app/blob/master/doc/protocol.md).  Text between question marks indicate unknown,  uncertain, or unverified items. Please help determine the purpose of each message, and each byte in each message by posting byte streams and their context in the [Examples](#examples) section.
 
 ## Physical Layer
 The internal serial bus is [RS-485](https://en.wikipedia.org/wiki/RS-485) at 115200 baud, 8 bits per byte, no parity, 1 stop bit (115200/8-N-1).  The plug connector is a [Molex 430250400](https://www.molex.com/molex/products/part-detail/crimp_housings/0430250400) (or equivalent, see [here](https://www.amazon.com/gp/product/B07Z7X5KW1) or [here](https://www.amazon.com/gp/product/B00S6AEMN2)), with the pinout shown below.  Wire colors may vary.  Connections may be added by connecting to open receptacles on the Main Board, or using [Y-splitters](https://spacare.com/BalboaWaterGroupWi-FiY-CableSplitter25657.aspx).  Be sure to keep the wires twisted and/or wrapped to reduce noise injection.  It is also recommended to attach pin 3 to the return of the connecting device to reduce common-mode voltage.
@@ -65,16 +65,18 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x22 | [Settings Request](#settings-request) | Client | 8 |
 | 0x23 | [Filter Cycles Message](#filter-cycles-message) | Client (write)/Main Board (read) | 12 |
 | 0x24 | [Information Response](#information-response) | Main Board | 25 |
-| 0x25 | ?Settings 0x04 Response? | Main Board | 14 |
+| 0x25 | ?Settings 0x04 Response? | Main Board | 14 |mv
 | 0x26 | [Preferences Response](#preferences-response) | Main Board | 23 |
 | 0x27 | [Set Preferences Request](#set-preferences-request) | Client | 7 |
 | 0x28 | [Fault Log Response](#fault-log-response) | Main Board | 15 |
 | 0x29 | ?Settings 0x40 Response? | Main Board | 9 |
+| 0x2A | [Change Setup Request](#change-setup-request) | Client | 6 |
 | 0x2B | [GFCI Test Response](#gfci-test-response) | Main Board | 6 |
 | 0x2E | [Configuration Response](#configuration-response) | Main Board | 11 |
+| 0x82 | ?? | ?? | 7 |
 | 0x92 | Set WiFi Settings Request | App | 106 |
 | 0x94 | ?? | ?? | 29 | TODO |
-| 0xE0 | [Toggle Sensor A/B Temperatures Request](#toggle-sensor-ab-temperatures-request) | Client | 6 |
+| 0xE0 | [Toggle Debug Setting Request](#toggle-debug-setting-request) | Client | 6 |
 | 0xE1 | ?Error? | ?? | 12 |
 | 0xF0 | ?Error? | ?? | 11 |
 
@@ -181,6 +183,7 @@ Arguments: Item Code, 0x00
 | Item Code | Item |
 | --- | --- |
 | 0x01 | Priming Mode |
+| 0x03 | Reset Mode |
 | 0x04 | Pump 1 |
 | 0x05 | Pump 2 |
 | 0x06 | Pump 3 |
@@ -212,14 +215,14 @@ Length:
 Arguments:
 | Byte | Name | Description/Values |
 | --- | --- | --- |
-|  0 | ?Spa State? | 0x00=Running, 0x01=Initializing, 0x05=Hold Mode, ?0x14=A/B Temps ON?, 0x17=?? |
+|  0 | ?Spa State? | 0x00=Running, 0x01=Initializing, 0x05=Hold Mode, ?0x14=A/B Temps ON?, 0x17=Test Mode |
 |  1 | ?Initialization Mode? | 0x00=Idle, 0x01=Priming Mode, 0x04=?Stage 1?, 0x05=?Stage 3?, 0x42=?Stage 2? |
 |  2 | Current Temperature | Temperature (scaled by Temperature Scale), 0xFF if unknown |
 |  3 | Time: Hour | 0-23 |
 |  4 | Time: Minute | 0-59 |
 |  5 | Heating Mode | 0=Ready, 1=Rest, 3=Ready-in-Rest |
 |  6 | ?? | 0 |
-|  7 | Sensor A Temperature / Hold Timer | Minutes if Hold Mode else Temperature (scaled by Temperature Scale) if A/B Temps else 0x00 |
+|  7 | Sensor A Temperature / Hold Timer | Minutes if Hold Mode else Temperature (scaled by Temperature Scale) if A/B Temps else 0x01 if Test Mode else 0x00 |
 |  8 | Sensor B Temperature | Temperature (scaled by Temperature Scale) if A/B Temps else 0x00 |
 |  9 | Flags Byte 9 | Temperature Scale, Clock Mode, Filter Mode [(see below)](#flags-byte-9) |
 | 10 | Flags Byte 10 | Heating, Temperature Range [(see below)](#flags-byte-10) |
@@ -231,9 +234,9 @@ Arguments:
 | 16 | ?? | 0 |
 | 17 | ?? | 0 |
 | 18 | ?Ozone? | ?0x00=ON, 0x02=OFF? |
-| 19 | ?Cleanup Cycle? | ?0x00=N/A, 0x02=??, 0x04=OFF, 0x0C=ON? |
+| 19 | Flags Byte 19 | Circulation Cycle, Reset Mode [(see below)](#flags-byte-19) |
 | 20 | Set Temperature | Temperature (scaled by Temperature Scale) |
-| 21 | A/B Temps | 0=OFF, 1=ON |
+| 21 | Debug Setting | Bits: 0=None, 1=Sensor A/B Temperatures, 2=Timeouts, 3=Temp Limits |
 | 22-23 | ?? | 0 |
 | 24 | M8 Cycle Time | 0=OFF; 30, 60, 90, or 120 (in minutes) |
 | 25-26 | ?? | 0 |
@@ -283,6 +286,14 @@ Arguments:
 | 0-1 | Light 1 Status | 0=OFF, 3=ON |
 | 2-3 | Light 2 Status | 0=OFF, 3=ON |
 | 4-8 | ?? | 0 |
+
+### Flags Byte 19
+| Bits | Flag | Values |
+| --- | --- | --- |
+| 0-3 | Cleanup Cycle | ?0x00=N/A, 0x02=??, 0x04=OFF, 0x0C=ON? |
+| 4 | ?? | ?? |
+| 5 | Reset Mode | 0=OFF, 1=ON |
+| 6-7 | ?? | ?? |
 
 ### Set Temperature Request
 A Set Temperature Request is sent by the client.  There is no response from the Main Board.
@@ -451,6 +462,15 @@ Arguments:
 | 36 | The GFCI test failed |
 | 37 | Standby Mode (Hold Mode) |
 
+### Change Setup Request
+A Change Setup Request is sent by a Client, after which the Main board performs a reset.
+
+Type Code: 0x2A
+
+Length: 6
+
+Arguments: Setup Number
+
 ### GFCI Test Response
 A GFCI Test Response is sent by the Main Board during initialization and after a client sends the appropriate [Settings Request](#settings-request).
 
@@ -471,7 +491,7 @@ Type Code: 0x2E
 
 Length: 11
 
-Arguments
+Arguments:
 | Byte | Name | Values |
 | --- | --- | --- |
 | 0 | Pumps 1-4 | Bits N to N+1: Pump N/2+1 (0=None, 1=1-speed, 2=2-speed) |
@@ -480,6 +500,19 @@ Arguments
 | 3 | Flags Byte 3 | ?Bits 0-1: Blower, Bit 7: Circulation Pump? |
 | 4 | Flags Byte 4 | ?Bit 0: Aux 1, Bit 1: Aux 2, Bits 4-5: Mister? |
 | 5 | ?? | 0x00 |
+
+### Toggle Debug Setting Request
+
+Type Code: 0xE0
+
+Length: 6
+
+Arguments:
+| Byte 0 | Description |
+| --- | --- |
+| 0x03 | Sensor A/B Temperatures |
+| 0x04 | Timeouts |
+| 0x05 | Temp Limits |
 
 ## Sequences
 The section defines the order of messages.
@@ -520,12 +553,9 @@ MESSAGES
 09 10 BF 29 15 00 00 0F (Settings 0x40 Response)
 0B 10 BF 2E 2A 00 01 50 00 00 (Configuration Response: 3 2-speed pumps, 1 light, no circ/blower)
 
-Seen @ 60Hz:
-05 10 BF 06 (Thought to be the Main Board's "your turn to send")
-05 10 BF 07 (~2ms later, or 40 degrees phase shift)
-
-Seen @ 1Hz:
-05 FE BF 00
+In Test Mode (only saw once):
+07 10 BF 82 FE 00 (TP900 channel)
+07 0C BF 82 FE 00 (~12ms later, Wifi channel?)
 
 Main Board power-on with TP900:
 05 0A BF 04
@@ -636,7 +666,8 @@ Heater Type: Standard
 
 MESSAGES
 ========
-0E 10 BF 25 09 03 32 63 50 68 49 03 41 02
+08 10 BF 05 03 37 00 (Existing Client Response from SpaTouch1)
+0E 10 BF 25 09 03 32 63 50 68 49 03 41 02 (Settings 0x04 Response)
 
 Main Board power-on:
 06 FF AF 2B 01
@@ -669,3 +700,5 @@ Heater Type: Standard
 DIP Switches (1-10): 0100000000
 0A BF 24 64 DC 14 00 42 50 32 30 30 30 47 31 04 51 80 0C 6B 01 0A 02 00
 ```
+7E,0E,10,BF,25,02,01,32,63,50,68,20,07,01,FD,7E
+7E,0E,10,BF,25,02,02,32,63,50,68,20,07,01,C8,7E
