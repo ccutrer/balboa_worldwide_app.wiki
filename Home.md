@@ -12,12 +12,12 @@ This section of the wiki is a sounding board for decoding of the serial protocol
 
 ## Physical Layer
 The internal serial bus is [RS-485](https://en.wikipedia.org/wiki/RS-485) at 115200 baud, 8 bits per byte, no parity, 1 stop bit (115200/8-N-1).  The plug connector is a [Molex 430250400](https://www.molex.com/molex/products/part-detail/crimp_housings/0430250400) or [TE 794617-4](https://www.te.com/usa-en/product-794617-4.html) (or equivalent, see [here](https://www.amazon.com/gp/product/B07Z7X5KW1) or [here](https://www.amazon.com/gp/product/B00S6AEMN2)), with the pinout shown below.  Wire colors may vary.  Connections may be added by connecting to open receptacles on the Main Board, or using [Y-splitters](https://spacare.com/BalboaWaterGroupWi-FiY-CableSplitter25657.aspx).  Be sure to keep the wires twisted and/or wrapped to reduce noise injection.  It is also recommended to attach pin 3 to the return of the connecting device to reduce common-mode voltage.
-| Pin | Signal |
-| --- | --- |
-| 1 | Supply (+12 to 15VDC) 
-| 2 | RS-485 B (TX+/RX+/D+) |
-| 3 | RS-485 A (TX-/RX-/D-) |
-| 4 | Return (0VDC) | 
+| Pin | Signal | Voltage |
+| --- | --- | --- |
+| 1 | Supply | +12 to 15VDC | 
+| 2 | RS-485 B (TX+/RX+/D+) | 2 to 3VDC (typically slightly higher than RS-485 A) |
+| 3 | RS-485 A (TX-/RX-/D-) | 2 to 3VDC (typically slightly lower than RS-485 B) |
+| 4 | Return | 0VDC (reference) |
 
 ## Message Structure
 | Byte | Name | Description/Values |
