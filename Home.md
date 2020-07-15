@@ -11,13 +11,13 @@
 This section of the wiki is a sounding board for decoding of the serial protocol, and the verified/agreed upon results posted to [protocol.md](https://github.com/ccutrer/balboa_worldwide_app/blob/master/doc/protocol.md).  Text between question marks indicate unknown,  uncertain, or unverified items. Please help determine the purpose of each message, and each byte in each message by posting byte streams and their context in the [Examples](#examples) section.
 
 ## Physical Layer
-The internal serial bus is [RS-485](https://en.wikipedia.org/wiki/RS-485) at 115200 baud, 8 bits per byte, no parity, 1 stop bit (115200/8-N-1).  The plug connector is a [Molex 430250400](https://www.molex.com/molex/products/part-detail/crimp_housings/0430250400) (or equivalent, see [here](https://www.amazon.com/gp/product/B07Z7X5KW1) or [here](https://www.amazon.com/gp/product/B00S6AEMN2)), with the pinout shown below.  Wire colors may vary.  Connections may be added by connecting to open receptacles on the Main Board, or using [Y-splitters](https://spacare.com/BalboaWaterGroupWi-FiY-CableSplitter25657.aspx).  Be sure to keep the wires twisted and/or wrapped to reduce noise injection.  It is also recommended to attach pin 3 to the return of the connecting device to reduce common-mode voltage.
+The internal serial bus is [RS-485](https://en.wikipedia.org/wiki/RS-485) at 115200 baud, 8 bits per byte, no parity, 1 stop bit (115200/8-N-1).  The plug connector is a [Molex 430250400](https://www.molex.com/molex/products/part-detail/crimp_housings/0430250400) or [TE 794617-4](https://www.te.com/usa-en/product-794617-4.html) (or equivalent, see [here](https://www.amazon.com/gp/product/B07Z7X5KW1) or [here](https://www.amazon.com/gp/product/B00S6AEMN2)), with the pinout shown below.  Wire colors may vary.  Connections may be added by connecting to open receptacles on the Main Board, or using [Y-splitters](https://spacare.com/BalboaWaterGroupWi-FiY-CableSplitter25657.aspx).  Be sure to keep the wires twisted and/or wrapped to reduce noise injection.  It is also recommended to attach pin 3 to the return of the connecting device to reduce common-mode voltage.
 | Pin | Signal |
 | --- | --- |
-| 1 | RS-485 B (TX+/RX+/D+)
-| 2 | Supply (+12 to 15VDC)
-| 3 | Return (0VDC)
-| 4 | RS-485 A (TX-/RX-/D-)
+| 1 | Supply (+12 to 15VDC) 
+| 2 | RS-485 B (TX+/RX+/D+) |
+| 3 | RS-485 A (TX-/RX-/D-) |
+| 4 | Return (0VDC) | 
 
 ## Message Structure
 | Byte | Name | Description/Values |
