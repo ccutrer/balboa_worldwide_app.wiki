@@ -71,7 +71,7 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x24 | [Information Response](#information-response) | Main Board | 25 |
 | 0x25 | ?Settings 0x04 Response? | Main Board | 14 |mv
 | 0x26 | [Preferences Response](#preferences-response) | Main Board | 23 |
-| 0x27 | [Set Preferences Request](#set-preferences-request) | Client | 7 |
+| 0x27 | [Set Preference Request](#set-preference-request) | Client | 7 |
 | 0x28 | [Fault Log Response](#fault-log-response) | Main Board | 15 |
 | 0x29 | ?Settings 0x40 Response? | Main Board | 9 |
 | 0x2A | [Change Setup Request](#change-setup-request) | Client | 6 |
@@ -407,7 +407,7 @@ Examples:
 ```
 
 ### Preferences Response
-A Preferences Response is sent by the Main Board after a client sends the appropriate [Settings Request](#settings-request) (using the same Channel as the request) or when a client sends a [Set Preferences Request](#set-preferences-request) (using the broadcast Channel).
+A Preferences Response is sent by the Main Board after a client sends the appropriate [Settings Request](#settings-request) (using the same Channel as the request) or when a client sends a [Set Preference Request](#set-preference-request) (using the broadcast Channel).
 
 Type Code: 0x26
 
@@ -427,8 +427,8 @@ Arguments:
 | 8 | M8 Artificial Intelligence | 0=OFF, 1=ON |
 | 9-17 | ?? | 0 |
 
-### Set Preferences Request
-A Set Preferences Request is sent by a client and the Main Board responds with a [Preferences Response](#preferences-response).
+### Set Preference Request
+A Set Preference Request is sent by a client and the Main Board responds with a [Preferences Response](#preferences-response).
 
 Type Code: 0x27
 
