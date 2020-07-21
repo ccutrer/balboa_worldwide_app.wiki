@@ -481,6 +481,7 @@ Arguments:
 | 15 | Sensors are out of sync |
 | 16 | The water flow is low |
 | 17 | The water flow has failed |
+| 18 | The settings have been reset |
 | 19 | Priming Mode |
 | 20 | The clock has failed |
 | 21 | The settings have been reset |
@@ -549,7 +550,14 @@ Arguments:
 | 2 | Lights | Bits 0-1: Light 1, Bits 6-7: Light 2 (0=None, 1=Present)  |
 | 3 | Flags Byte 3 | ?Bits 0-1: Blower, Bit 7: Circulation Pump? |
 | 4 | Flags Byte 4 | ?Bit 0: Aux 1, Bit 1: Aux 2, Bits 4-5: Mister? |
-| 5 | ?? | 0x00 |
+| 5 | ?? | 0x00=??, 0x68=?? |
+
+Examples:
+```
+0B 10 BF 2E 05 00 01 90 00 68 (Configuration Response: 2 1-speed pumps, 1 light, circ. pump)
+0B 0A BF 2E 0A 00 01 50 00 00 (Configuration Response: 2 2-speed pumps, 1 light, ??)
+0B 10 BF 2E 2A 00 01 50 00 00 (Configuration Response: 3 2-speed pumps, 1 light, no circ/blower)
+```
 
 ### Toggle Test Setting Request
 
@@ -718,6 +726,7 @@ MESSAGES
 ========
 08 10 BF 05 03 37 00 (Existing Client Response from SpaTouch1)
 0E 10 BF 25 09 03 32 63 50 68 49 03 41 02 (Settings 0x04 Response)
+0B 10 BF 2E 05 00 01 90 00 68 (Configuration Response: 2 1-speed pumps, 1 light, ??)
 
 Main Board power-on:
 06 FF AF 2B 01
@@ -749,4 +758,8 @@ Heater Voltage: 240
 Heater Type: Standard
 DIP Switches (1-10): 0100000000
 0A BF 24 64 DC 14 00 42 50 32 30 30 30 47 31 04 51 80 0C 6B 01 0A 02 00
+
+MESSAGES
+========
+0B 0A BF 2E 0A 00 01 50 00 00 (Configuration Response: 2 2-speed pumps, 1 light, ??)
 ```
