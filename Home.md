@@ -195,8 +195,8 @@ Length: 7
 Arguments: Item Code, 0x00
 | Item Code | Item |
 | --- | --- |
-| 0x01 | Priming Mode |
-| 0x03 | Reset Mode |
+| 0x01 | Normal Operation (exit Priming Mode, etc.) |
+| 0x03 | Clear notification (reminders, etc.) |
 | 0x04 | Pump 1 |
 | 0x05 | Pump 2 |
 | 0x06 | Pump 3 |
@@ -229,12 +229,12 @@ Arguments:
 | Byte | Name | Description/Values |
 | --- | --- | --- |
 |  0 | ?Spa State? | 0x00=Running, 0x01=Initializing, 0x05=Hold Mode, ?0x14=A/B Temps ON?, 0x17=Test Mode |
-|  1 | ?Initialization Mode? | 0x00=Idle, 0x01=Priming Mode, 0x04=?Stage 1?, 0x05=?Stage 3?, 0x42=?Stage 2? |
+|  1 | ?Initialization Mode? | 0x00=Idle, 0x01=Priming Mode, 0x02=?Post-Settings Reset?, 0x03=Reminder, 0x04=?Stage 1?, 0x05=?Stage 3?, 0x42=?Stage 2? |
 |  2 | Current Temperature | Temperature (scaled by Temperature Scale), 0xFF if unknown |
 |  3 | Time: Hour | 0-23 |
 |  4 | Time: Minute | 0-59 |
 |  5 | Heating Mode | 0=Ready, 1=Rest, 3=Ready-in-Rest |
-|  6 | ?? | 0 |
+|  6 | Reminder Type | 0x00=None, 0x0A=Check the pH, 0x09=Check the sanitizer |
 |  7 | Sensor A Temperature / Hold Timer | Minutes if Hold Mode else Temperature (scaled by Temperature Scale) if A/B Temps else 0x01 if Test Mode else 0x00 |
 |  8 | Sensor B Temperature | Temperature (scaled by Temperature Scale) if A/B Temps else 0x00 |
 |  9 | Flags Byte 9 | Temperature Scale, Clock Mode, Filter Mode [(see below)](#flags-byte-9) |
@@ -246,8 +246,8 @@ Arguments:
 | 15 | Mister | 0=OFF, 1=ON |
 | 16 | ?? | 0 |
 | 17 | ?? | 0 |
-| 18 | ?Ozone? | ?0x00=ON, 0x02=OFF? |
-| 19 | Flags Byte 19 | Circulation Cycle, Reset Mode [(see below)](#flags-byte-19) |
+| 18 | Flags Byte 18 | Notification Type [(see below)](#flags-byte-18) |
+| 19 | Flags Byte 19 | Circulation Cycle, Notification [(see below)](#flags-byte-19) |
 | 20 | Set Temperature | Temperature (scaled by Temperature Scale) |
 | 21 | Flags Byte 21 | [(see below)](#flags-byte-21) |
 | 22-23 | ?? | 0 |
@@ -303,18 +303,26 @@ Arguments:
 | 2-3 | Light 2 Status | 0=OFF, 3=ON |
 | 4-8 | ?? | 0 |
 
+#### Flags Byte 18
+| Bit(s) | Flag Values |
+| --- | --- |
+| 0 | Reminder | 0=No, 1=Yes |
+| 1 | ?? | 0 |
+| 2 | ?Warning ("The settings have been reset")? | 0=No, 1=Yes |
+| 3-8 | ?? | 0 |
+
 #### Flags Byte 19
-| Bits | Flag | Values |
+| Bit(s)s | Flag | Values |
 | --- | --- | --- |
 | 0-3 | Cleanup Cycle | ?0x00=N/A, 0x02=??, 0x04=OFF, 0x0C=ON? |
-| 4 | ?? | ?? |
-| 5 | Reset Mode | 0=OFF, 1=ON |
-| 6-7 | ?? | ?? |
+| 4 | ?? | 0 |
+| 5 | Notification | 0=No, 1=Yes |
+| 6-7 | ?? | 0 |
 
 #### Flags Byte 21
 | Bit(s) | Flag | Values |
 | --- | --- | --- |
-| 0 | ?? |
+| 0 | ?? | 0 |
 | 1 | Sensor A/B Temperatures | 0=No, 1=Yes |
 | 2 | Timeouts | 0=Normal, 1=8 HR |
 | 3 | Temp Limits | 0=No, 1=Yes |
@@ -641,7 +649,7 @@ Main Board power-on with TP900:
 ... (New Client CTS @ 1 Hz, CTS/Nothing to Send at 30 Hz, Status Updates at 3 Hz) ... (~2.5 s later, New Client CTS changes from 10 Hz to 1 Hz)
 1C FF AF 13 00 01 FF 10 0B 00 13 01 00 00 06 00 00 00 00 00 00 00 00 00 62 00 00 (~200 ms later, many argument bytes changed)
 ... (New Client CTS @ 1 Hz, CTS/Nothing to Send at 30 Hz, Status Updates at 3 Hz) ...
-1C FF AF 13 00 01 FF 10 0C 00 13 01 00 00 06 00 00 00 00 00 00 00 00 00 62 00 00 (~26 s later, argument byte 4 changes)29.058
+1C FF AF 13 00 01 FF 10 0C 00 13 01 00 00 06 00 00 00 00 00 00 00 00 00 62 00 00 (~26 s later, argument byte 4 changed)
 ... (New Client CTS @ 1 Hz, CTS/Nothing to Send at 30 Hz, Status Updates at 3 Hz) ...
 ... (I expect Priming Mode will timeout) ...
 
