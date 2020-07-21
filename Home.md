@@ -269,7 +269,8 @@ Arguments:
 | --- | --- | --- |
 | 0-1 | ?? | 0 |
 | 2 | Temperature Range | 0=Low, 1=High |
-| 4-5 | Heating State | ?0-2? |
+| 3 | ?Needs Heat? | ?0=No, 1=Yes? |
+| 4-5 | Heating State | 0=OFF, 1=Heating, 2=Heat Waiting |
 | 6-7 | ?? | 0 |
 
 #### Flags Byte 11
