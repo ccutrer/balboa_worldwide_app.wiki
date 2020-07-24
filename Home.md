@@ -699,6 +699,8 @@ When TP900 plugged in after Main Board already on: (normal traffic interleaved, 
 05 11 BF 03          (~1 ms later)
 16 11 BF 12 02 00 04 05 06 11 1B 00 00 00 00 00 00 04 05 11 06 (~33 ms later)
 05 11 BF 07          (~1 ms later, and ~1ms after every Clear To Send on channel 11)
+08 11 BF 22 04 00 00 (~3 s later, Settings 0x04 Request)
+0E 11 BF 25 02 02 32 63 50 68 20 07 01 (~16 ms later, Settings 0x04 Response)
 ```
 ***
 ```
