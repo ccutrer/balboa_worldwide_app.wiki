@@ -192,7 +192,12 @@ Type Code: 0x11
 
 Length: 7
 
-Arguments: Item Code, 0x00
+Arguments:
+| Byte | Name |
+| --- | --- |
+| 0 | Item Code |
+| 1 | 0x00 |
+
 | Item Code | Item |
 | --- | --- |
 | 0x01 | Normal Operation (exit Priming Mode, etc.) |
@@ -260,9 +265,9 @@ Arguments:
 | 0 | Temperature Scale | 0=1&deg;F, 1=0.5&deg;C |
 | 1 | Clock Mode | 0=12-hour, 1=24-hour |
 | 3-4 | Filter Mode | 0=OFF, 1=Cycle 1, 2=Cycle 2, 3=Cycle 1 and 2 |
-| 5 | ?? | 0 |
-| 6 | Panel Locked | 0=No, 1=Yes |
-| 7-8 | ?? | 0 |
+| 5 | Panel Locked | 0=No, 1=Yes |
+| 6 | ?? | 0 |
+| 7 | ?? | 0 |
 
 #### Flags Byte 10
 | Bits | Flag | Values |
@@ -286,7 +291,7 @@ Arguments:
 | --- | --- | --- |
 | 0-1 | Pump 5 Status | 0=OFF, 1=Low, 2=High |
 | 2-3 | Pump 6 Status | 0=OFF, 1=Low, 2=High |
-| 4-8 | ?? | 0 |
+| 4-7 | ?? | 0 |
 
 #### Flags Byte 13
 | Bits | Flag | Values |
@@ -301,7 +306,7 @@ Arguments:
 | --- | --- | --- |
 | 0-1 | Light 1 Status | 0=OFF, 3=ON |
 | 2-3 | Light 2 Status | 0=OFF, 3=ON |
-| 4-8 | ?? | 0 |
+| 4-7 | ?? | 0 |
 
 #### Flags Byte 18
 | Bit(s) | Flag Values |
@@ -309,7 +314,7 @@ Arguments:
 | 0 | Reminder | 0=No, 1=Yes |
 | 1 | ?? | 0 |
 | 2 | ?Warning ("The settings have been reset")? | 0=No, 1=Yes |
-| 3-8 | ?? | 0 |
+| 3-7 | ?? | 0 |
 
 #### Flags Byte 19
 | Bit(s)s | Flag | Values |
@@ -325,11 +330,9 @@ Arguments:
 | 0 | ?? | 0 |
 | 1 | Sensor A/B Temperatures | 0=No, 1=Yes |
 | 2 | Timeouts | 0=Normal, 1=8 HR |
-| 3 | Temp Limits | 0=No, 1=Yes |
-| 4 | Settings Lock | 0=No, 1=Yes |
-| 5-8 | ?? | 0 |
+| 3 | Settings Locked / Test Mode: Temp Limits | 0=No, 1=Yes |
+| 4-7 | ?? | 0 |
 
-Bits: 0=None, 1=Sensor A/B Temperatures, 2=Timeouts, 3=Temp Limits
 ### Set Temperature Request
 A Set Temperature Request is sent by the client.  There is no response from the Main Board.
 
@@ -360,6 +363,12 @@ Type Code: 0x22
 Length: 8
 
 Arguments:
+| Byte | Name |
+| --- | --- |
+| 0 | [Settings Code](#settings-codes) |
+| 1-2 | ?Subsequent Arguments? |
+
+#### Settings Codes
 | Settings Code | Name | Subsequent Arguments | Response |
 | --- | --- | --- | --- |
 | 0x00 | Configuration | 0x00, 0x01 | [Configuration Response](#configuration-response) |
@@ -444,6 +453,12 @@ Type Code: 0x27
 Length: 7
 
 Arguments:
+| Byte | Name |
+| --- | --- |
+| 0 | [Preference Code](#preference-codes) |
+| 1 | Preference Value |
+
+#### Preference Codes
 | Preference Code | Name | Preference Values |
 | --- | --- | --- |
 | 0x00 | Reminders | 0=OFF, 1=ON |
@@ -528,7 +543,7 @@ Type Code: 0x2D
 Length: 6
 
 Arguments:
-| Value | Description |
+| Byte 0 | Description |
 | --- | --- |
 | 0x01 | Lock Settings |
 | 0x02 | Lock Panel |
