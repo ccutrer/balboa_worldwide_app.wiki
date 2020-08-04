@@ -69,7 +69,7 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x22 | [Settings Request](#settings-request) | Client | 8 |
 | 0x23 | [Filter Cycles Message](#filter-cycles-message) | Client (write)/Main Board (read) | 12 |
 | 0x24 | [Information Response](#information-response) | Main Board | 25 |
-| 0x25 | ?Settings 0x04 Response? | Main Board | 14 |mv
+| 0x25 | ?[Settings 0x04 Response](#settings-0x04-response)? | Main Board | 14 |
 | 0x26 | [Preferences Response](#preferences-response) | Main Board | 23 |
 | 0x27 | [Set Preference Request](#set-preference-request) | Client | 7 |
 | 0x28 | [Fault Log Response](#fault-log-response) | Main Board | 15 |
@@ -80,7 +80,7 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x2E | [Configuration Response](#configuration-response) | Main Board | 11 |
 | 0x82 | ?? | ?? | 7 |
 | 0x92 | Set WiFi Settings Request | App | 106 |
-| 0x94 | ?? | ?? | 29 | TODO |
+| 0x94 | ?? | ?? | 29 |
 | 0xE0 | [Toggle Test Setting Request](#toggle-test-setting-request) | Client | 6 |
 | 0xE1 | ?Error? | ?? | 12 |
 | 0xF0 | ?Error? | ?? | 11 |
@@ -228,6 +228,7 @@ Length:
 | --- | --- |
 | M100_210 V6.0 | 28 |
 | M100_220 V20.0 | 29 |
+| M100_225 V36.0 | 29 |
 | M100_201 V44.0 | 32 |
 
 Arguments:
@@ -264,6 +265,7 @@ Arguments:
 | --- | --- | --- |
 | 0 | Temperature Scale | 0=1&deg;F, 1=0.5&deg;C |
 | 1 | Clock Mode | 0=12-hour, 1=24-hour |
+| 2| | ?? | 0 |
 | 3-4 | Filter Mode | 0=OFF, 1=Cycle 1, 2=Cycle 2, 3=Cycle 1 and 2 |
 | 5 | Panel Locked | 0=No, 1=Yes |
 | 6 | ?? | 0 |
@@ -423,7 +425,26 @@ Examples:
 25 10 BF 24 64 D2 06 00 43 53 54 42 50 33 55 4C 02 57 07 21 08 01 0A 02 00 (M100_210 V6,  CSTBP3UL, 2, 57072108, 240V, Standard, 0100000000)
 25 10 BF 24 64 C9 2C 00 4D 42 50 35 30 31 55 58 03 A8 2F 63 83 01 06 05 00 (M100_201 V44, MBP501UX, 3, A82F6383, 240V, Standard, 101000)
 ```
+### Settings 0x04 Response
+A Settings 0x04 Response is sent by the Main Board after a client sends the appropriate [Settings Request](#settings-request).
 
+Type Code: 0x25
+
+Length:
+| SSID | Length |
+| --- | --- |
+| M100_210 V6.0 | 14 |
+| M100_225 V36.0 | 14 |
+| M100_201 V44.0 | 15 |
+
+Arguments: ??
+
+Examples:
+```
+0E 10 BF 25 02 02 32 63 50 68 20 07 01
+0E 0A BF 25 05 01 32 63 50 68 61 07 41
+0F 10 BF 25 09 03 32 63 50 68 49 03 41 02
+```
 ### Preferences Response
 A Preferences Response is sent by the Main Board after a client sends the appropriate [Settings Request](#settings-request) (using the same Channel as the request) or when a client sends a [Set Preference Request](#set-preference-request) (using the broadcast Channel).
 
@@ -570,7 +591,8 @@ Arguments:
 Examples:
 ```
 0B 10 BF 2E 05 00 01 90 00 68 (Configuration Response: 2 1-speed pumps, 1 light, circ. pump)
-0B 0A BF 2E 0A 00 01 50 00 00 (Configuration Response: 2 2-speed pumps, 1 light, ??)
+0B 0A BF 2E 0A 00 01 50 00 00 (Configuration Response: 2 2-speed pumps, 1 light, no circ/blower)
+0B 0A BF 2E 1A 00 01 90 00 68 (Configuration Response: 2 2-speed pumps, 1 1-speed pump, 1 light, circ. pump)
 0B 10 BF 2E 2A 00 01 50 00 00 (Configuration Response: 3 2-speed pumps, 1 light, no circ/blower)
 ```
 
@@ -599,6 +621,7 @@ Please use this section to post examples with the context in which they were col
 ```
 HARDWARE
 ========
+Spa: Coast Spas Cascade III/Phantom
 Spa Pack: CSTBP1C3 (56117-04)
 Main Board: CSTBP1C (56118-03)
 Expansion Board: 2RELAYS (55865)
@@ -628,7 +651,7 @@ MESSAGES
 
 In Test Mode (only saw once):
 07 10 BF 82 FE 00 (TP900 channel)
-07 0C BF 82 FE 00 (~12ms later, Wifi channel?)
+07 0C BF 82 FE 00 (~12ms later, channel 0x0C?)
 
 Main Board power-on with TP900:
 05 0A BF 04
@@ -729,12 +752,12 @@ INFORMATION
 ===========
 Panel Version: BWG 3.55
 Image File: 14
-Panel Type ST1i
+Panel Type: ST1i
 SSID: M100_201 V44
 System Model: MBP501UX
 Configuration Signature: A82F6383
 Current Setup: 3
-DIP Switch Settings 101000
+DIP Switch Settings: 101000
 Heater Voltage: 240V
 Heater Type: Standard
 25 10 BF 24 64 C9 2C 00 4D 42 50 35 30 31 55 58 03 A8 2F 63 83 01 06 05 00
@@ -760,8 +783,9 @@ Main Board power-on:
 
 Main Board after sending some invalid messages:
 0B FF AF F0 52 55 4E 4C D3 00 (Module: RUNL, Code 211)
+
 Top Side Panel while Main Board sending type_code=0xF0 on pressing back button:
-07 10 BF 11 01 00 (same as Toggle Item: Priming Mode)
+07 10 BF 11 01 00 (Toggle Item)
 ```
 ***
 ```
@@ -774,9 +798,47 @@ Configuration Signature: 51800C6B
 Heater Voltage: 240
 Heater Type: Standard
 DIP Switches (1-10): 0100000000
-0A BF 24 64 DC 14 00 42 50 32 30 30 30 47 31 04 51 80 0C 6B 01 0A 02 00
+25 0A BF 24 64 DC 14 00 42 50 32 30 30 30 47 31 04 51 80 0C 6B 01 0A 02 00
 
 MESSAGES
 ========
-0B 0A BF 2E 0A 00 01 50 00 00 (Configuration Response: 2 2-speed pumps, 1 light, ??)
+0B 0A BF 2E 0A 00 01 50 00 00 (Configuration Response: 2 2-speed pumps, 1 light, no circ/blower)
+```
+***
+```
+HARDWARE
+========
+Model: MasterSpa MP7
+Connection: Wifi Module
+
+INFORMATION
+===========
+SSID: M100_225 V36
+System Model: MS40E
+Current Setup: 1
+Configuration Signature: C3479636
+Heater Voltage: 240
+Heater Type: Standard
+DIP Switch Settings: 0010001000
+25 0A BF 24 64 E1 24 00 4D 53 34 30 45 20 20 20 01 C3 47 96 36 03 0A 44 00
+
+MESSAGES
+========
+0E 10 BF 25 05 01 32 63 50 68 61 07 41 (Settings 0x04 Response)
+0B 0A BF 2E 1A 00 01 90 00 68 (Configuration Response: 2 2-speed pumps, 1 1-speed pump, 1 light, circ. pump)
+
+Main Board power-on:
+1D FF AF 13 01 04 00 00 00 00 00 64 4D 00 02 00 00 00 00 00 00 00 00 00 4C 00 20 00
+0E 0A BF 25 05 01 32 63 50 68 61 07 41
+0B 0A BF 2E 1A 00 01 90 00 68
+25 0A BF 24 64 E1 24 00 4D 53 34 30 45 20 20 20 01 C3 47 96 36 03 0A 44 00
+1D FF AF 13 01 00 00 00 00 00 00 64 4D 00 02 00 00 00 00 00 00 00 00 00 4C 00 20 00
+1D FF AF 13 01 04 00 00 00 00 00 E1 5F 00 02 00 00 00 00 00 00 00 00 00 4C 00 20 00
+1D FF AF 13 01 00 00 00 00 00 00 E1 5F 00 02 00 00 00 00 00 00 00 00 00 4C 00 20 00
+1D FF AF 13 01 42 00 00 00 00 00 24 00 00 02 00 00 00 00 00 00 00 00 00 4C 00 20 00
+1D FF AF 13 01 00 00 00 00 00 00 24 00 00 02 00 00 00 00 00 00 00 00 00 4C 00 20 00
+1D FF AF 13 01 05 00 00 00 00 00 03 06 00 02 00 00 00 00 00 00 00 00 00 4C 00 20 00
+1D FF AF 13 00 01 FF 0B 2B 00 13 03 06 03 06 00 00 00 00 00 00 00 00 00 4C 00 30 00
+1D FF AF 13 00 00 FF 0B 2F 00 00 03 06 03 0C 00 00 02 00 00 00 00 00 00 4C 00 00 00
+1D FF AF 13 00 00 4C 0B 30 00 00 03 06 03 0C 00 00 02 00 00 00 00 00 00 4C 00 00 00
 ```
