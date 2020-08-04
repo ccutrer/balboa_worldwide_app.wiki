@@ -874,4 +874,4 @@ The WiFi Module provides connectivity to the RS-485 serial bus via [IP](https://
 The WiFi Module can be discovered on an network by sending a UDP broadcast packet (no data) on port 30303.  The WiFi Module will respond with two ASCII-encoded lines of text, separated by CRLF.  The first line is the hostname (BWGSPA, e.g.), and the second line is its MAC address.  The OUI for Balboa Instruments is 00:15:27.  The IP address of the returned packet is the IP address of the WiFi module.
 
 ## TCP Connection
-The WiFi module allows connections on TCP port 4257.  It forwards messages (bidirectionally) byte-for-byte between the RS-485 bus and the TCP port, but filters out much of the internal RS-485 traffic.  Only messages sent on broadcast (`0xFE` and `0xFF`) and WiFi Module (`0x0A`) channels are forwarded to the TCP port.
+The WiFi module allows connections on TCP port 4257.  It forwards messages (bidirectionally) byte-for-byte between the RS-485 bus and the TCP port, but filters out much of the internal RS-485 traffic.  Only messages sent on the broadcast (`0xFF`) and WiFi Module (`0x0A`) channels are forwarded to the TCP port.
