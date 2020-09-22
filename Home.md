@@ -78,6 +78,7 @@ Clients are essentially devices on the RS-485 bus other than the Main Board, suc
 | 0x2B | [GFCI Test Response](#gfci-test-response) | Main Board | 6 |
 | 0x2D | [Lock Request](#lock-request) | Client | 6 |
 | 0x2E | [Configuration Response](#configuration-response) | Main Board | 11 |
+| 0x48 | ?? | ?? | 25 |
 | 0x82 | ?? | ?? | 7 |
 | 0x92 | Set WiFi Settings Request | App | 106 |
 | 0x94 | [WiFi Module Configuration Response](#wifi-module-configuration-response) | WiFi Module | 29 |
