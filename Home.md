@@ -231,6 +231,7 @@ Length:
 | M100_220 V20.0 | 29 |
 | M100_225 V36.0 | 29 |
 | M100_201 V44.0 | 32 |
+| M100_220 V50.0 | 32 |
 
 Arguments:
 | Byte | Name | Description/Values |
