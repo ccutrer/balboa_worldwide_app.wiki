@@ -215,6 +215,7 @@ Arguments:
 | 0x12 | Light 2 |
 | 0x16 | Aux 1 |
 | 0x17 | Aux 2 |
+| 0x1D | Soak Mode (All pumps off) |
 | 0x3C | Hold Mode |
 | 0x50 | Temperature Range (Low/High) |
 | 0x51 | Heat Mode (Ready/Rest) |
