@@ -239,12 +239,12 @@ Arguments:
 | Byte | Name | Description/Values |
 | --- | --- | --- |
 |  0 | ?Spa State? | 0x00=Running, 0x01=Initializing, 0x05=Hold Mode, ?0x14=A/B Temps ON?, 0x17=Test Mode |
-|  1 | ?Initialization Mode? | 0x00=Idle, 0x01=Priming Mode, 0x02=?Post-Settings Reset?, 0x03=Reminder, 0x04=?Stage 1?, 0x05=?Stage 3?, 0x42=?Stage 2? |
+|  1 | ?Initialization Mode? | 0x00=Idle, 0x01=Priming Mode, 0x02=?Fault?, 0x03=Reminder, 0x04=?Stage 1?, 0x05=?Stage 3?, 0x42=?Stage 2? |
 |  2 | Current Temperature | Temperature (scaled by Temperature Scale), 0xFF if unknown |
 |  3 | Time: Hour | 0-23 |
 |  4 | Time: Minute | 0-59 |
 |  5 | Heating Mode | 0=Ready, 1=Rest, 3=Ready-in-Rest |
-|  6 | Reminder Type | 0x00=None, 0x04=Clean filter, 0x0A=Check the pH, 0x09=Check the sanitizer |
+|  6 | Reminder Type | 0x00=None, 0x04=Clean filter, 0x0A=Check the pH, 0x09=Check the sanitizer, 0x1E=?Fault? |
 |  7 | Sensor A Temperature / Hold Timer | Minutes if Hold Mode else Temperature (scaled by Temperature Scale) if A/B Temps else 0x01 if Test Mode else 0x00 |
 |  8 | Sensor B Temperature | Temperature (scaled by Temperature Scale) if A/B Temps else 0x00 |
 |  9 | Flags Byte 9 | Temperature Scale, Clock Mode, Filter Mode [(see below)](#flags-byte-9) |
@@ -319,7 +319,7 @@ Arguments:
 | --- | --- |
 | 0 | Reminder | 0=No, 1=Yes |
 | 1 | ?? | 0 |
-| 2 | ?Warning ("The settings have been reset")? | 0=No, 1=Yes |
+| 2 | ?Fault/Warning ("The settings have been reset")? | 0=No, 1=Yes |
 | 3-7 | ?? | 0 |
 
 #### Flags Byte 19
